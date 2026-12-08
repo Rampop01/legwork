@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: tollhouse
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.ts
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CONCORDIUM_NETWORK
+        value: testnet
+      - key: PRICE_MICROCCD
+        value: "10000"
+      - key: PUBLIC_URL
+        sync: false
+      - key: PUBLISHER_ADDRESS
+        sync: false
+      - key: WALLET_SPONSOR_JSON
+        sync: false
+      - key: WALLET_CRAWLER_JSON
+        sync: false
+      - key: CRAWLER_BADGE
+        sync: false
+      - key: CRAWLER_TOKEN_ID
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tollhouse-db
+          property: connectionString
+databases:
+  - name: tollhouse-db
+    plan: free
