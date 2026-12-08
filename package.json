@@ -1,13 +1,12 @@
 {
-  "name": "tollhouse",
+  "name": "legwork",
   "version": "0.1.0",
-  "description": "Pay-per-crawl for websites: AI agents show a Verified by Concordium badge and pay per page over x402",
+  "description": "AI agents hire nearby people for real-world checks: Verified by Concordium badge + x402 payments straight to the person",
   "scripts": {
     "test": "node --env-file-if-exists=.env --test test/*.test.ts",
     "start": "node src/server.ts",
     "dev": "node --env-file=.env src/server.ts",
     "register": "node --env-file=.env scripts/register.ts",
-    "crawl": "node --env-file=.env scripts/crawl.ts",
     "typecheck": "tsc --noEmit"
   },
   "license": "ISC",
