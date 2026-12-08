@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
+import { AccountAddress } from "@concordium/web-sdk";
 import { NETWORK, NET_NAME, REGISTRY, WALLET_PROXY, explorerAccount, hasWallet, loadWallet } from "./chain.ts";
 import { ARTICLES, PUBLICATION, bySlug, toMarkdown } from "./content.ts";
 import { crawl, type CrawlEvent } from "./crawler.ts";
@@ -10,13 +11,19 @@ import { page, articleHtml, homeHtml, dashboardHtml } from "./views.ts";
 const PORT = Number(process.env.PORT ?? 4021);
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? `http://localhost:${PORT}`).replace(/\/$/, "");
 const PRICE = BigInt(process.env.PRICE_MICROCCD ?? 10_000); // 0.01 CCD a page
-const PUBLISHER = process.env.PUBLISHER_ADDRESS;
+// Preview mode: with no keys configured, the site and dashboard still run so you can look around;
+// paid reads can't settle until the sponsor wallet is set.
+const PREVIEW = !hasWallet("sponsor");
+const PUBLISHER = process.env.PUBLISHER_ADDRESS ?? (PREVIEW ? "3atTs2xKoZ4BWBTsnDMUsm7XNaNksqU7bHxV8an8b8coWXh71K" : undefined);
 const CRAWLER_BADGE = process.env.CRAWLER_BADGE;
 const CRAWLER_TOKEN = process.env.CRAWLER_TOKEN_ID;
 const BORROWED_BADGE = process.env.BORROWED_BADGE ?? "JyP9WHRqdgpnQ3Ut26w9b"; // someone else's real badge, for the "borrowed badge" demo
 if (!PUBLISHER) throw new Error("PUBLISHER_ADDRESS is required");
 
-const sponsor = loadWallet("sponsor");
+const PREVIEW_SPONSOR = "4TptvmHb7wxdFDiyidcpPw8vPPaTqWyFqsyGxq2f3DBVFgamK8";
+const sponsor = PREVIEW
+  ? { address: PREVIEW_SPONSOR, accountAddress: AccountAddress.fromBase58(PREVIEW_SPONSOR), signer: { getSignatureCount: () => 1n, sign: async () => ({}) } as any }
+  : loadWallet("sponsor");
 const crawlerWallet = hasWallet("crawler") ? loadWallet("crawler") : null;
 
 const toll = createTollhouse({
@@ -134,4 +141,4 @@ const server = createServer(async (req, res) => {
 });
 
 await initStore();
-server.listen(PORT, () => console.log(`Tollhouse on ${PUBLIC_URL} (${NET_NAME}); publisher ${PUBLISHER}; sponsor ${sponsor.address}`));
+server.listen(PORT, () => console.log(`Tollhouse on ${PUBLIC_URL} (${NET_NAME})${PREVIEW ? " PREVIEW MODE: no wallets set, payments will not settle" : ""}; publisher ${PUBLISHER}; sponsor ${sponsor.address}`));
