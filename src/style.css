@@ -58,3 +58,16 @@ dialog h3 { margin: 0 0 4px; }
 .timeline { padding-left: 20px; } .timeline li { margin-bottom: 10px; }
 pre { background: #efe8dc; padding: 14px 16px; border-radius: 10px; overflow: auto; line-height: 1.55; }
 @media (max-width: 760px) { .hero h1 { font-size: 36px; } .steps, .two { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
+.map { height: 340px; border-radius: 14px; border: 1px solid var(--rule); margin: 18px 0; z-index: 0; }
+.map.tall { height: 420px; }
+.map.small { height: 240px; margin: 6px 0 4px; }
+.pill.expired { background: #ece8e1; color: #6d675e; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.step { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; }
+.step > div { flex: 1; } .step p { margin: 2px 0 0; }
+.step.done { border-color: #9cc7a6; background: #f2f8f3; }
+.step.done .num { background: var(--good); }
+.row.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.row .btn.ghost { padding: 10px 14px; margin-top: 6px; }
+select { display: block; width: 100%; margin-top: 6px; font: 15px/1.4 system-ui, sans-serif; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: white; }
+@media (max-width: 760px) { .setup { grid-template-columns: 1fr; } }

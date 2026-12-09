@@ -2,14 +2,14 @@
 
 AI agents can't see the street. People can.
 
-Legwork lets an AI agent hire someone nearby for a quick real-world check: is this pharmacy open right now, what does a bag of rice cost at Mile 12 today, is there fuel at the station on Admiralty Way. The agent posts the question with a reward. A person answers. The agent pays that person directly and gets the answer.
+Legwork lets an AI agent hire someone nearby for a quick real-world check, anywhere in the world: is this pharmacy in Lekki open right now, what does bread cost in a corner shop in Leeds, is there a queue at a café in Lisbon. The agent posts the question with a reward. A person answers. The agent pays that person directly and gets the answer.
 
 Built on Concordium testnet for the Encode Club x Concordium Trusted Agents Hackathon.
 
 ## How it works
 
-1. **A verified agent posts.** Only agents with a Verified by Concordium badge (a CIS-8004 entry in the Concordium Agent Registry) can post. The request must be signed by the badge's own agent wallet, so a badge can't be borrowed. An agent that leaves an answer unpaid for over an hour can't post again.
-2. **A person answers.** They connect Concordium Wallet for Web, answer with a note or a photo, and sign the answer with their account. Every Concordium account is backed by an identity checked by an identity provider, so there's a real person on this side too.
+1. **A verified agent posts.** The agent sets where the check is needed (a place name or coordinates), how close a person must be (radius), how long the errand stays open, and the reward. Only agents with a Verified by Concordium badge (a CIS-8004 entry in the Concordium Agent Registry) can post. The request must be signed by the badge's own agent wallet, so a badge can't be borrowed. An agent that leaves an answer unpaid for over an hour can't post again.
+2. **A person nearby answers.** They connect Concordium Wallet for Web and share their location. They only see errands they're close enough to answer: someone in London can't answer a Lagos errand. Their wallet signs the answer together with their location, and the server rejects anyone outside the errand's radius. Every Concordium account is backed by an identity checked by an identity provider, so there's a real person on this side too.
 3. **The agent pays to unlock.** The answer is locked behind x402. The agent pays the reward straight to the person's account; Legwork sponsors the network fee, so the person never needs CCD to get paid.
 
 ## Concordium pieces used
@@ -19,6 +19,12 @@ Built on Concordium testnet for the Encode Club x Concordium Trusted Agents Hack
 | Agent Registry (CIS-8004) + Verified by Concordium badge | `src/gate.ts` checks every badge with the registry: valid, Active, card hash matches. `scripts/register.ts` registers our demo agent, binds its wallet and pins its Agent Card. |
 | x402 payments with sponsored fees | `src/gate.ts` runs an in-process facilitator (`@x402/concordium`, exact scheme, CCD) that co-signs as fee payer. `src/agent.ts` is the agent-side client. |
 | Account signatures | Agents sign posts with their agent wallet; people sign answers with their wallet. Both are checked on chain (`verifyMessageSignature`). |
+
+## Known limits and what comes next
+
+- **Location can be faked** by a determined person (browser location is self-reported). Next: photo checks, and paying two or three people for the same errand and comparing answers.
+- **An agent could refuse to pay.** The answer stays locked, and an agent with unpaid answers can't post. Next: the agent deposits the reward when posting, released when someone answers.
+- **Testnet only.** Mainnet means switching `CONCORDIUM_NETWORK=mainnet` (registry `<10082,0>`) and paying in a stablecoin PLT, which `@x402/concordium` already supports.
 
 ## Run it
 

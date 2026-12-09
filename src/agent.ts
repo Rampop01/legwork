@@ -11,9 +11,9 @@ export const postMessage = (body: string, ts: number) => `legwork:post:${ts}:${b
 
 export type AgentEvent = { type: string; [k: string]: unknown };
 
-export async function postErrand(o: { base: string; badge?: string; wallet?: Wallet; question: string; place: string; reward: bigint; onEvent?: (e: AgentEvent) => void }) {
+export async function postErrand(o: { base: string; badge?: string; wallet?: Wallet; question: string; place: string; lat?: number; lng?: number; radiusKm?: number; expiresMinutes?: number; reward: bigint; onEvent?: (e: AgentEvent) => void }) {
   const emit = o.onEvent ?? (() => {});
-  const body = JSON.stringify({ question: o.question, place: o.place, reward: o.reward.toString() });
+  const body = JSON.stringify({ question: o.question, place: o.place, lat: o.lat, lng: o.lng, radiusKm: o.radiusKm, expiresMinutes: o.expiresMinutes, reward: o.reward.toString() });
   const headers: Record<string, string> = { "content-type": "application/json", "user-agent": "LegworkAgent/1.0" };
   if (o.badge) headers[BADGE_HEADER] = o.badge;
   if (o.wallet) {
@@ -25,7 +25,7 @@ export async function postErrand(o: { base: string; badge?: string; wallet?: Wal
   const res = await fetch(`${o.base}/api/errands`, { method: "POST", headers, body });
   const json: any = await res.json();
   if (!res.ok) emit({ type: "refused", status: res.status, ...json });
-  else emit({ type: "posted", id: json.id, url: `${o.base}/errands/${json.id}` });
+  else emit({ type: "posted", id: json.id, url: `${o.base}/errands/${json.id}`, lat: json.lat, lng: json.lng, radiusKm: json.radiusKm, place: json.place });
   return { status: res.status, body: json };
 }
 

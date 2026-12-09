@@ -11,11 +11,18 @@ export type Errand = {
   agentWallet: string;
   question: string;
   place: string;
+  lat: number;
+  lng: number;
+  radiusKm: number;        // people must be within this distance to answer
+  expiresAt: string;
   reward: string;          // microCCD
   status: "open" | "answered" | "paid";
   worker?: string | null;
   answer?: string | null;
   photo?: string | null;   // small JPEG data URL
+  workerLat?: number | null;
+  workerLng?: number | null;
+  workerDistanceKm?: number | null;
   answeredAt?: string | null;
   paidTx?: string | null;
   paidAt?: string | null;
@@ -32,27 +39,31 @@ export async function initStore() {
     created_at timestamptz not null default now(),
     badge text not null, token_id integer not null, agent_owner text not null, agent_wallet text not null,
     question text not null, place text not null, reward bigint not null,
+    lat double precision not null, lng double precision not null, radius_km double precision not null,
+    expires_at timestamptz not null,
     status text not null default 'open',
     worker text, answer text, photo text, answered_at timestamptz,
+    worker_lat double precision, worker_lng double precision, worker_distance_km double precision,
     paid_tx text, paid_at timestamptz
   )`);
 }
 
 const row = (x: any): Errand => ({
   id: x.id, createdAt: new Date(x.created_at).toISOString(), badge: x.badge, tokenId: x.token_id, agentOwner: x.agent_owner, agentWallet: x.agent_wallet,
-  question: x.question, place: x.place, reward: String(x.reward), status: x.status, worker: x.worker, answer: x.answer, photo: x.photo,
+  question: x.question, place: x.place, reward: String(x.reward), lat: x.lat, lng: x.lng, radiusKm: x.radius_km, expiresAt: new Date(x.expires_at).toISOString(),
+  workerLat: x.worker_lat, workerLng: x.worker_lng, workerDistanceKm: x.worker_distance_km, status: x.status, worker: x.worker, answer: x.answer, photo: x.photo,
   answeredAt: x.answered_at && new Date(x.answered_at).toISOString(), paidTx: x.paid_tx, paidAt: x.paid_at && new Date(x.paid_at).toISOString(),
 });
 
-export async function createErrand(e: Pick<Errand, "badge" | "tokenId" | "agentOwner" | "agentWallet" | "question" | "place" | "reward">): Promise<Errand> {
+export async function createErrand(e: Pick<Errand, "badge" | "tokenId" | "agentOwner" | "agentWallet" | "question" | "place" | "reward" | "lat" | "lng" | "radiusKm" | "expiresAt">): Promise<Errand> {
   if (!pool) {
     const x: Errand = { ...e, id: mem.length + 1, createdAt: new Date().toISOString(), status: "open" };
     mem.unshift(x);
     return x;
   }
   const { rows } = await pool.query(
-    `insert into errands (badge, token_id, agent_owner, agent_wallet, question, place, reward) values ($1,$2,$3,$4,$5,$6,$7) returning *`,
-    [e.badge, e.tokenId, e.agentOwner, e.agentWallet, e.question, e.place, e.reward],
+    `insert into errands (badge, token_id, agent_owner, agent_wallet, question, place, reward, lat, lng, radius_km, expires_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning *`,
+    [e.badge, e.tokenId, e.agentOwner, e.agentWallet, e.question, e.place, e.reward, e.lat, e.lng, e.radiusKm, e.expiresAt],
   );
   return row(rows[0]);
 }
@@ -70,16 +81,17 @@ export async function listErrands(limit = 50): Promise<Errand[]> {
 }
 
 // First valid answer wins; returns null if someone else got there first.
-export async function answerErrand(id: number, worker: string, answer: string, photo: string | null): Promise<Errand | null> {
+export async function answerErrand(id: number, a: { worker: string; answer: string; photo: string | null; lat: number; lng: number; distanceKm: number }): Promise<Errand | null> {
   if (!pool) {
-    const x = mem.find((e) => e.id === id && e.status === "open");
+    const x = mem.find((e) => e.id === id && e.status === "open" && Date.parse(e.expiresAt) > Date.now());
     if (!x) return null;
-    Object.assign(x, { status: "answered", worker, answer, photo, answeredAt: new Date().toISOString() });
+    Object.assign(x, { status: "answered", worker: a.worker, answer: a.answer, photo: a.photo, workerLat: a.lat, workerLng: a.lng, workerDistanceKm: a.distanceKm, answeredAt: new Date().toISOString() });
     return x;
   }
   const { rows } = await pool.query(
-    `update errands set status='answered', worker=$2, answer=$3, photo=$4, answered_at=now() where id=$1 and status='open' returning *`,
-    [id, worker, answer, photo],
+    `update errands set status='answered', worker=$2, answer=$3, photo=$4, worker_lat=$5, worker_lng=$6, worker_distance_km=$7, answered_at=now()
+     where id=$1 and status='open' and expires_at > now() returning *`,
+    [id, a.worker, a.answer, a.photo, a.lat, a.lng, a.distanceKm],
   );
   return rows[0] ? row(rows[0]) : null;
 }

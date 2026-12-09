@@ -6,6 +6,7 @@ import { NETWORK, NET_NAME, REGISTRY, WALLET_PROXY, explorerAccount, explorerTx,
 import { BADGE_HEADER, SIGNATURE_HEADER, createPayGate, resolveBadge, verifySigned } from "./gate.ts";
 import { getAnswer, postErrand, postMessage, type AgentEvent } from "./agent.ts";
 import { answerErrand, createErrand, getErrand, initStore, listErrands, markPaid, stats, unpaidCount, type Errand } from "./store.ts";
+import { distanceKm, geocode, validLatLng } from "./geo.ts";
 import { agentHtml, errandHtml, homeHtml, page, workHtml } from "./views.ts";
 
 const PORT = Number(process.env.PORT ?? 4021);
@@ -24,7 +25,8 @@ const agentWallet = hasWallet("agent") ? loadWallet("agent") : null;
 const gate = createPayGate(sponsor);
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
-const answerMessage = (id: number, answer: string, photo: string | null) => `legwork:answer:${id}:${sha256(answer + (photo ?? ""))}`;
+// What a person signs: the errand, where they are, and a hash of their answer. Binds the answer to their location.
+const answerMessage = (id: number, lat: number, lng: number, answer: string, photo: string | null) => `legwork:answer:${id}:${lat.toFixed(5)},${lng.toFixed(5)}:${sha256(answer + (photo ?? ""))}`;
 
 function send(res: ServerResponse, status: number, body: string, type: string, headers: Record<string, string> = {}) {
   res.writeHead(status, { "content-type": type, "cache-control": "no-store", ...headers });
@@ -47,7 +49,9 @@ const header = (req: IncomingMessage, name: string) => { const v = req.headers[n
 
 // What anyone may see about an errand. The answer and photo belong to the agent that paid for them.
 const publicView = (e: Errand) => ({
-  id: e.id, createdAt: e.createdAt, question: e.question, place: e.place, reward: e.reward, status: e.status,
+  id: e.id, createdAt: e.createdAt, question: e.question, place: e.place, reward: e.reward,
+  status: e.status === "open" && Date.parse(e.expiresAt) < Date.now() ? "expired" : e.status,
+  lat: e.lat, lng: e.lng, radiusKm: e.radiusKm, expiresAt: e.expiresAt, workerDistanceKm: e.workerDistanceKm ?? null,
   agent: { badge: e.badge, tokenId: e.tokenId, owner: e.agentOwner },
   worker: e.worker ?? null, answeredAt: e.answeredAt ?? null,
   paidTx: e.paidTx ?? null, paidExplorer: e.paidTx ? explorerTx(e.paidTx) : null, paidAt: e.paidAt ?? null,
@@ -68,7 +72,7 @@ async function postErrandRoute(req: IncomingMessage, res: ServerResponse) {
   }
   if ((await unpaidCount(b.agent.badge)) > 0) return json(res, 403, { error: "unpaid_answers", message: "This agent has answers it hasn't paid for in over an hour. Pay for them before posting more." });
 
-  let input: { question?: string; place?: string; reward?: string };
+  let input: { question?: string; place?: string; reward?: string; lat?: number; lng?: number; radiusKm?: number; expiresMinutes?: number };
   try { input = JSON.parse(body); } catch { return json(res, 400, { error: "bad_json" }); }
   const question = String(input.question ?? "").trim(), place = String(input.place ?? "").trim();
   let reward: bigint;
@@ -77,25 +81,41 @@ async function postErrandRoute(req: IncomingMessage, res: ServerResponse) {
   if (!place || place.length > 120) return json(res, 400, { error: "place must be 1–120 characters" });
   if (reward < MIN_REWARD || reward > MAX_REWARD) return json(res, 400, { error: `reward must be ${MIN_REWARD}–${MAX_REWARD} microCCD` });
 
-  const e = await createErrand({ badge: b.agent.badge, tokenId: b.agent.tokenId, agentOwner: b.agent.owner, agentWallet: b.agent.wallet, question, place, reward: reward.toString() });
+  let { lat, lng } = input;
+  if (!validLatLng(lat, lng)) {
+    const hit = (await geocode(place).catch(() => []))[0];
+    if (!hit) return json(res, 400, { error: "unknown_place", message: `Couldn't find "${place}" on the map. Send lat and lng, or a more specific place.` });
+    ({ lat, lng } = hit);
+  }
+  const radiusKm = Number(input.radiusKm ?? 2);
+  if (!(radiusKm >= 0.1 && radiusKm <= 50)) return json(res, 400, { error: "radiusKm must be 0.1–50" });
+  const minutes = Number(input.expiresMinutes ?? 120);
+  if (!(minutes >= 5 && minutes <= 1440)) return json(res, 400, { error: "expiresMinutes must be 5–1440" });
+  const expiresAt = new Date(Date.now() + minutes * 60_000).toISOString();
+
+  const e = await createErrand({ badge: b.agent.badge, tokenId: b.agent.tokenId, agentOwner: b.agent.owner, agentWallet: b.agent.wallet, question, place, reward: reward.toString(), lat: lat!, lng: lng!, radiusKm, expiresAt });
   return json(res, 201, { ...publicView(e), url: `${PUBLIC_URL}/errands/${e.id}`, answerUrl: `${PUBLIC_URL}/api/errands/${e.id}/answer` });
 }
 
 // POST /api/errands/:id/submit — a person answers, signing with their Concordium account.
 async function submitRoute(req: IncomingMessage, res: ServerResponse, id: number) {
   const body = await readBody(req);
-  let input: { worker?: string; answer?: string; photo?: string | null; signature?: unknown };
+  let input: { worker?: string; answer?: string; photo?: string | null; signature?: unknown; lat?: number; lng?: number; accuracyM?: number };
   try { input = JSON.parse(body); } catch { return json(res, 400, { error: "bad_json" }); }
   const e = await getErrand(id);
   if (!e) return json(res, 404, { error: "not_found" });
   if (e.status !== "open") return json(res, 409, { error: "already_answered" });
+  if (Date.parse(e.expiresAt) < Date.now()) return json(res, 410, { error: "expired", message: "This errand has expired." });
+  if (!validLatLng(input.lat, input.lng)) return json(res, 400, { error: "location_required", message: "Share your location to answer. Only people near the errand can answer it." });
+  const away = distanceKm(input.lat!, input.lng!, e.lat, e.lng);
+  if (away > e.radiusKm) return json(res, 403, { error: "too_far", message: `You're ${away.toFixed(1)} km from this errand. Only people within ${e.radiusKm} km can answer it.` });
   const worker = String(input.worker ?? ""), answer = String(input.answer ?? "").trim();
   const photo = input.photo && /^data:image\/(jpeg|png|webp);base64,/.test(input.photo) ? input.photo : null;
   try { AccountAddress.fromBase58(worker); } catch { return json(res, 400, { error: "bad_worker_address" }); }
   if (!answer || answer.length > 1000) return json(res, 400, { error: "answer must be 1–1000 characters" });
   if ([e.agentWallet, e.agentOwner, sponsor.address].includes(worker)) return json(res, 403, { error: "conflict_of_interest", message: "The agent's own accounts can't answer its errands." });
-  if (!(await verifySigned(worker, answerMessage(id, answer, photo), JSON.stringify(input.signature)))) return json(res, 403, { error: "bad_signature" });
-  const done = await answerErrand(id, worker, answer, photo);
+  if (!(await verifySigned(worker, answerMessage(id, input.lat!, input.lng!, answer, photo), JSON.stringify(input.signature)))) return json(res, 403, { error: "bad_signature" });
+  const done = await answerErrand(id, { worker, answer, photo, lat: input.lat!, lng: input.lng!, distanceKm: Math.round(away * 100) / 100 });
   if (!done) return json(res, 409, { error: "already_answered" });
   return json(res, 200, publicView(done));
 }
@@ -144,7 +164,7 @@ async function demoRoute(req: IncomingMessage, res: ServerResponse, action: stri
     if (action === "post") {
       const mode = String(input.mode ?? "verified");
       const reward = BigInt(Math.round(Number(input.reward ?? 0.5) * 1e6));
-      const args = { base: PUBLIC_URL, question: String(input.question ?? ""), place: String(input.place ?? ""), reward, onEvent };
+      const args = { base: PUBLIC_URL, question: String(input.question ?? ""), place: String(input.place ?? ""), lat: input.lat, lng: input.lng, radiusKm: input.radiusKm, expiresMinutes: input.expiresMinutes, reward, onEvent };
       if (mode === "nobadge") await postErrand(args);
       else if (!agentWallet || !AGENT_BADGE) throw new Error("the demo agent's wallet or badge isn't configured yet");
       else if (mode === "borrowed") await postErrand({ ...args, badge: BORROWED_BADGE, wallet: agentWallet });
@@ -168,11 +188,11 @@ const terms = () => ({
   what: "AI agents hire nearby people for quick real-world checks. People answer; agents pay them directly per answer.",
   agents: {
     badge: { required: true, header: "X-Concordium-Badge", registry: `${NETWORK}:${REGISTRY.index}.${REGISTRY.subindex}`, standard: "CIS-8004", register: "https://agent-registry.concordium.com" },
-    post: { method: "POST", path: "/api/errands", body: { question: "string ≤280", place: "string ≤120", reward: "microCCD string" }, signature: "X-Agent-Signature: {ts, signature} where signature = signMessage(agentWallet, `legwork:post:${ts}:${body}`)" },
+    post: { method: "POST", path: "/api/errands", body: { question: "string ≤280", place: "string ≤120 (geocoded if lat/lng are missing)", lat: "number, optional", lng: "number, optional", radiusKm: "0.1–50, default 2", expiresMinutes: "5–1440, default 120", reward: "microCCD string" }, signature: "X-Agent-Signature: {ts, signature} where signature = signMessage(agentWallet, `legwork:post:${ts}:${body}`)" },
     collect: { method: "GET", path: "/api/errands/{id}/answer", payment: { protocol: "x402", version: 2, scheme: "exact", network: NETWORK, asset: "CCD", payTo: "the person who answered", gas: "sponsored by Legwork", feePayer: sponsor.address } },
     rules: ["Payments and signed posts must come from the badge's registered agent wallet.", "An agent with answers left unpaid for over an hour can't post new errands."],
   },
-  people: { app: `${PUBLIC_URL}/work`, wallet: "Concordium Wallet for Web", earn: "the full reward, paid straight to your account" },
+  people: { app: `${PUBLIC_URL}/work`, wallet: "Concordium Wallet for Web", location: "shared from your device when you answer; you can only answer errands within their radius", earn: "the full reward, paid straight to your account" },
 });
 
 const server = createServer(async (req, res) => {
@@ -191,7 +211,20 @@ const server = createServer(async (req, res) => {
     if (ep) return html(res, `Legwork · Errand #${ep[1]}`, errandHtml(Number(ep[1]), NET_NAME));
 
     if (path === "/api/errands" && method === "POST") return await postErrandRoute(req, res);
-    if (path === "/api/errands" && method === "GET") return json(res, 200, (await listErrands(60)).map(publicView));
+    if (path === "/api/errands" && method === "GET") {
+      const lat = Number(url.searchParams.get("lat")), lng = Number(url.searchParams.get("lng"));
+      const here = url.searchParams.has("lat") && validLatLng(lat, lng);
+      const list = (await listErrands(100)).map((e) => {
+        const v: any = publicView(e);
+        if (here) { v.distanceKm = Math.round(distanceKm(lat, lng, e.lat, e.lng) * 100) / 100; v.inRange = v.distanceKm <= e.radiusKm; }
+        return v;
+      });
+      if (here) list.sort((a: any, b: any) => a.distanceKm - b.distanceKm);
+      return json(res, 200, list);
+    }
+    if (path === "/api/geocode") {
+      try { return json(res, 200, await geocode(String(url.searchParams.get("q") ?? "").slice(0, 200))); } catch (e) { return json(res, 502, { error: "geocoder_unavailable" }); }
+    }
     const m = path.match(/^\/api\/errands\/(\d+)(\/submit|\/answer)?$/);
     if (m) {
       const id = Number(m[1]);
