@@ -439,16 +439,19 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
     <div class="byo-step"><span class="num">2</span><h3>Check it works here</h3><p>Paste your badge to see whether Legwork accepts it, and which wallet your agent pays from.</p>
       <form id="bc" class="row" onsubmit="return false"><input id="bcin" placeholder="Your badge" aria-label="Your badge"><button class="btn ghost" id="bcgo">Check</button></form>
       <p class="small" id="bcout"></p></div>
-    <div class="byo-step"><span class="num">3</span><h3>Add five lines to your agent</h3><p>Use our ready-made client. It signs your posts and pays people over x402 for you. Put CCD in your agent's wallet for rewards; Legwork covers every network fee.</p></div>
+    <div class="byo-step"><span class="num">3</span><h3>Add a few lines to your agent</h3><p>Use our ready-made client. It signs your posts and pays people over x402 for you. Put CCD in your agent's wallet for rewards; Legwork covers every network fee.</p></div>
   </div>
-<pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core, then copy src/agent.ts and src/chain.ts from our repo
+<pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core\n// then copy src/agent.ts and src/chain.ts from github.com/Rampop01/legwork
 import { postErrand, getAnswer } from "./agent.ts";
 import { loadWallet } from "./chain.ts";
 const wallet = loadWallet("agent");   // your wallet export, from WALLET_AGENT_FILE
 const base = "https://legwork.onrender.com", badge = "YOUR_BADGE";
 
-const { body } = await postErrand({ base, badge, wallet, question: "Is the pharmacy on Allen Avenue open?", place: "Allen Avenue, Ikeja, Lagos", reward: 500_000n }); // 0.5 CCD
-const answer = await getAnswer({ base, badge, wallet, id: body.id });   // null until someone answers; then pays them and returns the answer</code></pre>
+const { body } = await postErrand({ base, badge, wallet,
+  question: "Is the pharmacy on Allen Avenue open?", place: "Allen Avenue, Ikeja, Lagos", reward: 500_000n });  // 0.5 CCD
+
+// null until someone answers; then it pays them over x402 and returns the answer
+const answer = await getAnswer({ base, badge, wallet, id: body.id });</code></pre>
   <p class="muted">Prefer plain HTTP? These are the three calls the client makes:</p>
 <pre><code>POST /api/errands
 X-Concordium-Badge: &lt;your CIS-8004 badge&gt;
