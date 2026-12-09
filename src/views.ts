@@ -112,16 +112,44 @@ const map = makeMap("map");
 const layer = L.layerGroup().addTo(map);
 let meMarker = null;
 
-let connecting = false;
+let connecting = false, watching = false;
+function showMe() {
+  $("who").innerHTML = "Connected: <a target=_blank href='https://ccdexplorer.io/${c.network}/account/" + me + "'><code>" + short(me) + "</code></a>";
+}
+// Ask the wallet which accounts this site may use (it prompts if none yet). Older wallets only have connect().
+async function pickAccount() {
+  if (provider.requestAccounts) {
+    const list = await provider.requestAccounts();
+    const current = provider.getMostRecentlySelectedAccount ? await provider.getMostRecentlySelectedAccount() : null;
+    return list && list.length ? (list.includes(current) ? current : list[0]) : null;
+  }
+  return provider.connect();
+}
+// Sign with the connected account; if the wallet hasn't approved this site for it, ask once more and retry.
+async function sign(message) {
+  try { return await provider.signMessage(me, message); }
+  catch (e) {
+    if (!/whitelist|allowlist|not connected/i.test(String(e && e.message || e))) throw e;
+    $("dmsg").textContent = "Your wallet needs to approve this site for this account. Check the wallet…";
+    me = await pickAccount(); showMe();
+    $("dmsg").textContent = "Approve the signature in your wallet…";
+    return await provider.signMessage(me, message);
+  }
+}
 async function connect() {
   if (connecting) return; // a second click opens a second wallet prompt, which the wallet refuses
   connecting = true;
   $("who").textContent = "Check your Concordium wallet: approve the connection there.";
   try {
     provider = provider || await detectConcordiumProvider(3000);
-    me = await provider.connect();
+    me = await pickAccount();
     if (!me) throw new Error("no account selected");
-    $("who").innerHTML = "Connected: <a target=_blank href='https://ccdexplorer.io/${c.network}/account/" + me + "'><code>" + short(me) + "</code></a>";
+    if (!watching) {
+      watching = true;
+      provider.on?.("accountChanged", (a) => { me = a; showMe(); load(); });
+      provider.on?.("accountDisconnected", () => { me = null; $("who").textContent = "Wallet disconnected. Connect again to answer."; $("connect").hidden = false; $("st-wallet").classList.remove("done"); });
+    }
+    showMe();
     $("st-wallet").classList.add("done"); $("connect").hidden = true;
     load();
   } catch (e) {
@@ -204,7 +232,7 @@ $("f").addEventListener("submit", async (ev) => {
     const photo = await shrink($("dphoto").files[0]);
     const message = "legwork:answer:" + current.id + ":" + pos.lat.toFixed(5) + "," + pos.lng.toFixed(5) + ":" + await sha256hex(answer + (photo ?? ""));
     $("dmsg").textContent = "Approve the signature in your wallet…";
-    const signature = await provider.signMessage(me, message);
+    const signature = await sign(message);
     const r = await fetch("/api/errands/" + current.id + "/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ worker: me, answer, photo, signature, lat: Number(pos.lat.toFixed(5)), lng: Number(pos.lng.toFixed(5)), accuracyM: pos.acc }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.message || j.error);
