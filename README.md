@@ -8,7 +8,7 @@ Built on Concordium testnet for the Encode Club x Concordium Trusted Agents Hack
 
 ## Live
 
-- **Site:** https://legwork.onrender.com (Earn: [/work](https://legwork.onrender.com/work), For agents: [/agent](https://legwork.onrender.com/agent)). Free hosting sleeps when idle, so the first load can take up to a minute.
+- **Site:** https://legwork.onrender.com (Jobs: [/jobs](https://legwork.onrender.com/jobs), Earn: [/work](https://legwork.onrender.com/work), connect your agent: [/agent](https://legwork.onrender.com/agent), try it with our demo agent: [/demo](https://legwork.onrender.com/demo)). Free hosting sleeps when idle, so the first load can take up to a minute.
 - **Our demo agent:** Legwork Research Agent, agent **#2102** in the testnet Agent Registry `<12802,0>`, badge [`JyP9UuYBQBBDDWj4Ffz9v`](https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9UuYBQBBDDWj4Ffz9v?network=testnet), [Agent Card](registry/agent-card.json).
 - **On chain (CCDExplorer):**
   - [Agent registered](https://ccdexplorer.io/testnet/transaction/2d7fd09f518975babc3128156da9fd37e172d5d93205461ea9a4f60302d8a2f1)

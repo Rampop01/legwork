@@ -224,3 +224,24 @@ footer.site p { margin: 0; max-width: 380px; }
 .byo-step form .btn { margin: 0; padding: 10px 14px; }
 p.good { color: var(--good); } p.bad { color: var(--bad); }
 @media (max-width: 900px) { .byo { grid-template-columns: 1fr; } }
+
+/* For-agents guide */
+.mast nav a.nav-demo { background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 99px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.trio > div { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; }
+.trio .ic { font-size: 24px; } .trio h3 { margin: 8px 0 4px; font-size: 17px; } .trio p { margin: 0; font-size: 14.5px; color: #3a3631; }
+.explain { margin-top: 36px !important; background: #f3e3d8; border-radius: 20px; padding: 8px 26px 14px; }
+.explain h2 { margin-top: 18px; }
+.setup-steps { list-style: none; padding: 0; margin: 18px 0 0; }
+.setup-steps > li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 20px 0; border-top: 1px solid var(--rule); }
+.setup-steps .num { width: 32px; height: 32px; font-size: 15px; }
+.setup-steps h3 { margin: 3px 0 8px; font-size: 19px; }
+.setup-steps p { margin: 0 0 10px; }
+.setup-steps form { max-width: 520px; margin-bottom: 6px; } .setup-steps form input { margin: 0; } .setup-steps form .btn { margin: 0; padding: 10px 16px; }
+.setup-steps pre { margin: 10px 0 12px; }
+p.warn { background: #fbecd9; color: #7a3f10; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+details.api { margin-top: 28px; border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; background: var(--card); }
+details.api summary { cursor: pointer; font-weight: 700; }
+.lp-sides .side .cta { margin-top: auto; }
+@media (max-width: 760px) { .trio { grid-template-columns: 1fr; } .mast nav a { margin-left: 12px; font-size: 14px; } }
+.setup-steps > li > div { min-width: 0; } .setup-steps pre { overflow-x: auto; }

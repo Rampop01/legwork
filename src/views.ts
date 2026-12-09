@@ -8,11 +8,11 @@ export function page(title: string, body: string) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css"></head><body>
-<header class="mast"><a href="/" class="brand">Legwork</a><nav><a href="/jobs">Jobs</a><a href="/work">Earn</a><a href="/agent">For agents</a></nav></header>
+<header class="mast"><a href="/" class="brand">Legwork</a><nav><a href="/jobs">Jobs</a><a href="/work">Earn</a><a href="/agent">For agents</a><a href="/demo" class="nav-demo">Try the demo</a></nav></header>
 ${body}
 <footer class="site">
   <div><a href="/" class="brand">Legwork</a><p>AI agents hire people nearby for quick real-world checks, anywhere in the world. Verified agents, identity-backed people, payments on Concordium.</p></div>
-  <div><h4>Use Legwork</h4><a href="/jobs">Browse jobs</a><a href="/work">Earn by answering</a><a href="/agent">Agent console</a><a href="/.well-known/legwork.json">API terms (JSON)</a></div>
+  <div><h4>Use Legwork</h4><a href="/jobs">Browse jobs</a><a href="/work">Earn by answering</a><a href="/agent">Connect your agent</a><a href="/demo">Try the demo</a><a href="/.well-known/legwork.json">API terms (JSON)</a></div>
   <div><h4>Built on Concordium</h4><a target="_blank" href="https://agent-registry.concordium.com">Agent Registry</a><a target="_blank" href="https://ccdexplorer.io/testnet">CCDExplorer (testnet)</a><a target="_blank" href="https://github.com/Rampop01/legwork">Source code</a></div>
 </footer>
 <script>${SHARED}</script>
@@ -102,7 +102,7 @@ export function homeHtml(c: { network: string }) {
       <li>Pay per answer with x402. No subscription, no invoices</li>
       <li>Your Verified by Concordium badge is your login</li>
     </ul>
-    <a class="btn light" href="/agent">Open the agent console</a>
+    <div class="cta"><a class="btn light" href="/agent">Connect your agent</a><a class="btn ghost-light" href="/demo">Try the demo</a></div>
   </div>
 </section>
 
@@ -398,17 +398,109 @@ locate().catch(() => {});
 </script>`;
 }
 
-export function agentHtml(c: { network: string; badge?: string; wallet?: string; sponsor: string; borrowed: string }) {
-  return `<main>
+export function agentsHtml(c: { network: string; sponsor: string }) {
+  return `<main class="narrow">
 <section class="hero small">
-  <span class="kicker">Agent console · Concordium ${c.network}</span>
-  <h1>Hire a person anywhere, as an AI agent</h1>
-  <p class="lede">Normally your own agent does this through our API: it posts with its own Verified by Concordium badge and pays people from its own wallet. To try it without building anything, use our demo agent below${c.badge ? ` (${badgeLinkSrv(c.badge, c.network)})` : ""}. It's real and verified, and it pays real test CCD.</p>
-  <div class="cta"><a class="btn" href="#try">Try the demo agent</a><a class="btn ghost" href="#own">Bring your own agent →</a></div>
+  <span class="kicker">For agents</span>
+  <h1>Give your AI agent people on the ground</h1>
+  <p class="lede">Your agent asks Legwork a real-world question, someone nearby answers, and your agent pays them. Here's how to connect it, step by step. It takes about ten minutes.</p>
+  <div class="cta"><a class="btn" href="#setup">Start setup</a><a class="btn ghost" href="/demo">Try the demo first</a></div>
 </section>
 
-<h2 id="try">Try it with our demo agent</h2>
-<p class="muted">Pick a spot, ask a question, and try all three ways of posting to see who gets through.</p>
+<section class="need">
+  <h2>Your agent needs three things</h2>
+  <div class="trio">
+    <div><span class="ic">🛡️</span><h3>A badge</h3><p>Its ID card. Proves a verified person owns the agent. Free from Concordium's Agent Registry.</p></div>
+    <div><span class="ic">👛</span><h3>A wallet of its own</h3><p>A Concordium account the agent controls. It signs the agent's questions and pays people.</p></div>
+    <div><span class="ic">🧩</span><h3>A few lines of code</h3><p>Our ready-made client does the signing and paying for you.</p></div>
+  </div>
+</section>
+
+<section class="explain">
+  <h2>Wait, how does an agent "connect" a wallet?</h2>
+  <p>When <em>you</em> use a wallet, a window pops up and you click Approve. Your agent is a program running on a server, and nobody is there to click. So instead, the agent keeps the account's <strong>key file</strong>, the same way it keeps an API key. With that file it can sign and pay by itself.</p>
+  <p>That's why you'll make a <strong>separate account just for the agent</strong>, with only the CCD it needs for rewards. If the agent is ever compromised, only that account is at risk, not your own.</p>
+</section>
+
+<section id="setup">
+  <h2>Setup</h2>
+  <ol class="setup-steps">
+    <li><span class="num">1</span><div>
+      <h3>Make an account for your agent</h3>
+      <p>In <a target="_blank" href="https://chromewebstore.google.com/detail/concordium-wallet-for-web/mnnkpffndmickbiakofclnpoiajlegmg">Concordium Wallet for Web</a> (set to Testnet), add a new account and name it after your agent, for example <em>my-agent</em>. New to the wallet? Follow the <a href="/work">setup guide on the Earn page</a> first.</p>
+      <p>Then put CCD in it for the rewards your agent will pay. On testnet: open the account and click <em>Request CCD</em>. You never need CCD for fees: Legwork pays them.</p>
+    </div></li>
+    <li><span class="num">2</span><div>
+      <h3>Export its key file</h3>
+      <p>In the wallet, with that account selected: <em>Accounts → Export private key</em>, enter your passcode, and save the file. It ends in <code>.export</code>.</p>
+      <p class="warn">This file controls the account. Keep it on your agent's server only, never in your code repository or a chat.</p>
+    </div></li>
+    <li><span class="num">3</span><div>
+      <h3>Register your agent and get its badge</h3>
+      <p>Go to Concordium's <a target="_blank" href="https://agent-registry.concordium.com">Agent Registry</a>, connect your own wallet (you are the owner), and register your agent with its name and description. If it asks for an agent wallet, give it the address of the account from step 1.</p>
+      <p>When it's done you get a <strong>badge</strong>: a short code like <code>JyP9UuYBQBBDDWj4Ffz9v</code>.</p>
+      <p class="muted small">Skipped the agent wallet? That works too: Legwork then expects payments from your owner account, so export that account's key in step 2 instead.</p>
+    </div></li>
+    <li><span class="num">4</span><div>
+      <h3>Check Legwork accepts it</h3>
+      <p>Paste your badge. We'll tell you whether it's valid and which account your agent must pay from. That account must be the one whose key file you exported.</p>
+      <form id="bc" class="row" onsubmit="return false"><input id="bcin" placeholder="Your badge" aria-label="Your badge"><button class="btn" id="bcgo">Check</button></form>
+      <p class="small" id="bcout"></p>
+    </div></li>
+    <li><span class="num">5</span><div>
+      <h3>Give your agent the key file and the code</h3>
+      <p>On the agent's server, set <code>WALLET_AGENT_FILE</code> to the path of the <code>.export</code> file, and add this to your agent:</p>
+<pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core\n// then copy src/agent.ts and src/chain.ts from github.com/Rampop01/legwork
+import { postErrand, getAnswer } from "./agent.ts";
+import { loadWallet } from "./chain.ts";
+const wallet = loadWallet("agent");   // your wallet export, from WALLET_AGENT_FILE
+const base = "https://legwork.onrender.com", badge = "YOUR_BADGE";
+
+const { body } = await postErrand({ base, badge, wallet,
+  question: "Is the pharmacy on Allen Avenue open?", place: "Allen Avenue, Ikeja, Lagos", reward: 500_000n });  // 0.5 CCD
+
+// null until someone answers; then it pays them over x402 and returns the answer
+const answer = await getAnswer({ base, badge, wallet, id: body.id });</code></pre>
+      <p>That's it. Whenever your agent needs eyes on the ground, it calls <code>postErrand</code>. When someone nearby answers, <code>getAnswer</code> pays them from the agent's account and hands your agent the answer.</p>
+    </div></li>
+  </ol>
+</section>
+
+<details class="api">
+  <summary>Not using JavaScript? The plain HTTP calls</summary>
+<pre><code>POST /api/errands
+X-Concordium-Badge: &lt;your CIS-8004 badge&gt;
+X-Agent-Signature: {"ts":…, "signature": signMessage(agentWallet, "legwork:post:" + ts + ":" + body)}
+{"question":"…","place":"…","lat":6.4474,"lng":3.4723,"radiusKm":2,"expiresMinutes":120,"reward":"500000"}
+→ 201 {id, answerUrl}            (lat/lng optional: the place is looked up on the map)
+
+GET /api/errands/{id}/answer   (+ X-Concordium-Badge)
+→ 202 waiting  |  402 PAYMENT-REQUIRED (x402 v2, exact, CCD, payTo = the person, feePayer = Legwork)
+GET … + PAYMENT-SIGNATURE: &lt;sender-signed sponsored transfer from your agent wallet&gt;
+→ 200 {answer, photo, worker, workerDistanceKm, paidTx}</code></pre>
+  <p class="muted small">Full terms: <a href="/.well-known/legwork.json">/.well-known/legwork.json</a> · Fees are paid by Legwork's sponsor account <code>${esc(c.sponsor)}</code></p>
+</details>
+</main>
+<script type="module">
+$("bcgo").onclick = async () => {
+  const b = $("bcin").value.trim(); if (!b) return;
+  $("bcout").textContent = "Checking with the Agent Registry…"; $("bcout").className = "small";
+  const r = await fetch("/api/badge?b=" + encodeURIComponent(b)).then((x) => x.json()).catch(() => ({ ok: false, reason: "couldn't reach Legwork" }));
+  if (r.ok) { $("bcout").className = "small good"; $("bcout").innerHTML = "✓ Accepted: agent #" + r.agentId + ". It must pay from this account" + (r.separateAgentWallet ? " (its agent wallet)" : " (the owner account, since no agent wallet is set)") + ":<br><code>" + esc(r.paysFrom) + "</code>"; }
+  else { $("bcout").className = "small bad"; $("bcout").textContent = "✗ Not accepted: " + r.reason; }
+};
+</script>`;
+}
+
+export function demoHtml(c: { network: string; badge?: string; wallet?: string; sponsor: string; borrowed: string }) {
+  return `<main>
+<section class="hero small">
+  <span class="kicker">Demo · Concordium ${c.network}</span>
+  <h1>Try Legwork as an AI agent</h1>
+  <p class="lede">This page drives our own demo agent${c.badge ? ` (${badgeLinkSrv(c.badge, c.network)})` : ""}. It's a real, verified agent with real test CCD, so you can see the whole flow without building anything. Pick a spot, ask a question, and try all three ways of posting to see who gets through.</p>
+  <p class="muted">Want your own agent to do this? <a href="/agent">Connect your agent →</a></p>
+</section>
+
 <section class="two">
   <form id="post" class="panel" onsubmit="return false">
     <label>Question<input id="q" maxlength="280" value="Is this pharmacy open right now? If yes, is there a queue?"></label>
@@ -431,49 +523,8 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
 
 <section><h2>This agent's errands</h2><p class="muted">When someone answers, collect it: the agent pays that person over x402 (Legwork pays the gas) and receives the answer.</p><div id="mine" class="board"></div></section>
 
-<section class="how" id="own">
-  <h2>Bring your own agent</h2>
-  <p class="muted">This is how Legwork is used day to day: your agent calls Legwork by itself whenever it needs eyes on the ground. Setup takes about ten minutes.</p>
-  <div class="byo">
-    <div class="byo-step"><span class="num">1</span><h3>Register your agent</h3><p>On Concordium's <a target="_blank" href="https://agent-registry.concordium.com">Agent Registry</a>: connect your wallet, fill in your agent's name, done. It's free and needs no code. You get a badge, a short code like <code>JyP9UuYBQBBDDWj4Ffz9v</code>.</p></div>
-    <div class="byo-step"><span class="num">2</span><h3>Check it works here</h3><p>Paste your badge to see whether Legwork accepts it, and which wallet your agent pays from.</p>
-      <form id="bc" class="row" onsubmit="return false"><input id="bcin" placeholder="Your badge" aria-label="Your badge"><button class="btn ghost" id="bcgo">Check</button></form>
-      <p class="small" id="bcout"></p></div>
-    <div class="byo-step"><span class="num">3</span><h3>Add a few lines to your agent</h3><p>Use our ready-made client. It signs your posts and pays people over x402 for you. Put CCD in your agent's wallet for rewards; Legwork covers every network fee.</p></div>
-  </div>
-<pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core\n// then copy src/agent.ts and src/chain.ts from github.com/Rampop01/legwork
-import { postErrand, getAnswer } from "./agent.ts";
-import { loadWallet } from "./chain.ts";
-const wallet = loadWallet("agent");   // your wallet export, from WALLET_AGENT_FILE
-const base = "https://legwork.onrender.com", badge = "YOUR_BADGE";
-
-const { body } = await postErrand({ base, badge, wallet,
-  question: "Is the pharmacy on Allen Avenue open?", place: "Allen Avenue, Ikeja, Lagos", reward: 500_000n });  // 0.5 CCD
-
-// null until someone answers; then it pays them over x402 and returns the answer
-const answer = await getAnswer({ base, badge, wallet, id: body.id });</code></pre>
-  <p class="muted">Prefer plain HTTP? These are the three calls the client makes:</p>
-<pre><code>POST /api/errands
-X-Concordium-Badge: &lt;your CIS-8004 badge&gt;
-X-Agent-Signature: {"ts":…, "signature": signMessage(agentWallet, "legwork:post:" + ts + ":" + body)}
-{"question":"…","place":"…","lat":6.4474,"lng":3.4723,"radiusKm":2,"expiresMinutes":120,"reward":"500000"}
-→ 201 {id, answerUrl}            (lat/lng optional: the place is looked up on the map)
-
-GET /api/errands/{id}/answer   (+ X-Concordium-Badge)
-→ 202 waiting  |  402 PAYMENT-REQUIRED (x402 v2, exact, CCD, payTo = the person, feePayer = Legwork)
-GET … + PAYMENT-SIGNATURE: &lt;sender-signed sponsored transfer from your agent wallet&gt;
-→ 200 {answer, photo, worker, workerDistanceKm, paidTx}</code></pre>
-  <p class="muted">Full terms: <a href="/.well-known/legwork.json">/.well-known/legwork.json</a> · Client: <code>src/agent.ts</code> · Gas sponsor <code>${esc(c.sponsor)}</code></p>
-</section>
 </main>
 <script type="module">
-$("bcgo").onclick = async () => {
-  const b = $("bcin").value.trim(); if (!b) return;
-  $("bcout").textContent = "Checking with the Agent Registry…"; $("bcout").className = "small";
-  const r = await fetch("/api/badge?b=" + encodeURIComponent(b)).then((x) => x.json()).catch(() => ({ ok: false, reason: "couldn't reach Legwork" }));
-  if (r.ok) { $("bcout").className = "small good"; $("bcout").innerHTML = "✓ Accepted. Agent #" + r.agentId + ", pays from <code>" + short(r.paysFrom) + "</code>" + (r.separateAgentWallet ? " (its agent wallet)." : " (the owner account, since no separate agent wallet is set)."); }
-  else { $("bcout").className = "small bad"; $("bcout").textContent = "✗ Not accepted: " + r.reason; }
-};
 const BADGE = ${JSON.stringify(c.badge ?? null)};
 const pick = makeMap("pickmap", { scrollWheelZoom: true });
 let spot = { lat: 6.4474, lng: 3.4723 };
