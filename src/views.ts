@@ -112,15 +112,26 @@ const map = makeMap("map");
 const layer = L.layerGroup().addTo(map);
 let meMarker = null;
 
+let connecting = false;
 async function connect() {
+  if (connecting) return; // a second click opens a second wallet prompt, which the wallet refuses
+  connecting = true;
+  $("who").textContent = "Check your Concordium wallet: approve the connection there.";
   try {
-    provider = await detectConcordiumProvider(3000);
+    provider = provider || await detectConcordiumProvider(3000);
     me = await provider.connect();
     if (!me) throw new Error("no account selected");
     $("who").innerHTML = "Connected: <a target=_blank href='https://ccdexplorer.io/${c.network}/account/" + me + "'><code>" + short(me) + "</code></a>";
     $("st-wallet").classList.add("done"); $("connect").hidden = true;
     load();
-  } catch (e) { $("who").textContent = "Couldn't connect (" + (e.message || e) + "). Install Concordium Wallet for Web and switch it to Testnet."; }
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    $("who").textContent = /already open/i.test(msg)
+      ? "Your Concordium wallet already has a request waiting. Click the wallet's icon in the toolbar, approve or close that request, then try again."
+      : /timed out|not found|undefined/i.test(msg) && !provider
+        ? "No Concordium wallet found. Install Concordium Wallet for Web, switch it to Testnet, then reload this page."
+        : "Couldn't connect (" + msg + "). Open the Concordium wallet, make sure it's on Testnet with an account selected, then try again.";
+  } finally { connecting = false; }
 }
 function locate() {
   return new Promise((resolve, reject) => {
