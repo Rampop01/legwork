@@ -268,8 +268,12 @@ pin.on("dragend", () => { const p = pin.getLatLng(); setSpot(p.lat, p.lng); });
 $("rad").oninput = () => { ring.setRadius(Number($("rad").value) * 1000); };
 $("find").onclick = async () => {
   $("pin").textContent = "Looking up…";
-  const hits = await fetch("/api/geocode?q=" + encodeURIComponent($("p").value)).then((r) => r.json()).catch(() => []);
-  if (!hits.length) { $("pin").textContent = "Couldn't find that place. Click the map instead."; return; }
+  const q = encodeURIComponent($("p").value);
+  // Ask OpenStreetMap straight from the browser first (it refuses some cloud hosts), then our server's fallbacks.
+  const direct = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + q).then((r) => r.ok ? r.json() : []).catch(() => []);
+  let hits = Array.isArray(direct) ? direct.map((r) => ({ lat: Number(r.lat), lng: Number(r.lon), label: r.display_name })) : [];
+  if (!hits.length) hits = await fetch("/api/geocode?q=" + q).then((r) => r.json()).catch(() => []);
+  if (!Array.isArray(hits) || !hits.length) { $("pin").textContent = "Couldn't find that place. Click the map instead."; return; }
   setSpot(hits[0].lat, hits[0].lng, hits[0].label.split(",").slice(0, 3).join(","));
   pick.setView([hits[0].lat, hits[0].lng], 14);
 };

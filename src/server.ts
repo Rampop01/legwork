@@ -247,4 +247,4 @@ const server = createServer(async (req, res) => {
 });
 
 await initStore();
-server.listen(PORT, () => console.log(`Legwork on ${PUBLIC_URL} (${NET_NAME})${PREVIEW ? " PREVIEW MODE: no wallets set, payments will not settle" : ""}; sponsor ${sponsor.address}; agent ${agentWallet?.address ?? "none"}`));
+server.listen(PORT, () => console.log(`Legwork on ${PUBLIC_URL} (${NET_NAME}, ${process.env.DATABASE_URL ? "postgres" : "in-memory store"})${PREVIEW ? " PREVIEW MODE: no wallets set, payments will not settle" : ""}; sponsor ${sponsor.address}; agent ${agentWallet?.address ?? "none"}`));
