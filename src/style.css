@@ -249,3 +249,6 @@ details.api summary { cursor: pointer; font-weight: 700; }
 .kitbox p { margin: 0; }
 ol.mini { padding-left: 20px; margin: 0 0 10px; } ol.mini li { margin: 6px 0; }
 .setup-steps details.api { margin-top: 10px; }
+.mcpbox { background: var(--ink); color: var(--paper); border-radius: 16px; padding: 18px 20px; margin: 14px 0; }
+.mcpbox h4 { margin: 0 0 6px; font: 700 18px "Bricolage Grotesque", system-ui; }
+.mcpbox p { color: #d9d2c5; } .mcpbox code { color: #f3d9a4; } .mcpbox pre { background: #2b2824; color: #e9e4da; }

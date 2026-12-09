@@ -31,6 +31,18 @@ Built on Concordium testnet for the Encode Club x Concordium Trusted Agents Hack
 | x402 payments with sponsored fees | `src/gate.ts` runs an in-process facilitator (`@x402/concordium`, exact scheme, CCD) that co-signs as fee payer. `src/agent.ts` is the agent-side client. |
 | Account signatures | Agents sign posts with their agent wallet; people sign answers with their wallet. Both are checked on chain (`verifyMessageSignature`). |
 
+## For agent builders: the starter kit and the MCP connector
+
+On [/agent](https://legwork.onrender.com/agent), paste your badge and download a ready-to-run agent with the badge filled in. Put your agent account's key file in the folder and run `npm install && npm start`.
+
+The same folder is an **MCP connector** ([src/mcp.ts](src/mcp.ts)): add it to Claude (or any MCP assistant) once, and the assistant decides by itself when it needs a person on the ground.
+
+```
+claude mcp add legwork -- node /path/to/legwork-agent/mcp.ts
+```
+
+Tools: `ask_person_nearby` (post a question with a place, radius and reward), `get_answer` (pays the person over x402 and returns the answer), `list_my_errands`.
+
 ## Known limits and what comes next
 
 - **Location can be faked** by a determined person (browser location is self-reported). Next: photo checks, and paying two or three people for the same errand and comparing answers.

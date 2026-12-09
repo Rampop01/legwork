@@ -412,7 +412,7 @@ export function agentsHtml(c: { network: string; sponsor: string }) {
   <div class="trio">
     <div><span class="ic">🛡️</span><h3>A badge</h3><p>Its ID card. Proves a verified person owns the agent. Free from Concordium's Agent Registry.</p></div>
     <div><span class="ic">👛</span><h3>A wallet of its own</h3><p>A Concordium account the agent controls. It signs the agent's questions and pays people.</p></div>
-    <div><span class="ic">🧩</span><h3>Our ready-made agent</h3><p>Download it with your badge filled in. It signs, posts and pays for you.</p></div>
+    <div><span class="ic">🧩</span><h3>Our ready-made agent</h3><p>Download it with your badge filled in, run it, or plug it into Claude as a connector. It signs, posts and pays for you.</p></div>
   </div>
 </section>
 
@@ -459,6 +459,16 @@ export function agentsHtml(c: { network: string; sponsor: string }) {
         <li>Open a terminal in that folder and run <code>npm install</code> then <code>npm start</code>. You need <a target="_blank" href="https://nodejs.org">Node.js</a> 24 or newer.</li>
         <li>Your agent posts a question, waits for someone nearby to answer, pays them, and prints the answer. Ask your own: <code>npm start -- "Is the bakery on High Street open?" "High Street, Leeds" 0.5</code></li>
       </ol>
+      <div class="mcpbox">
+        <h4>Or let your AI assistant use it by itself</h4>
+        <p>The starter kit is also an <strong>MCP connector</strong>, the standard way AI assistants like Claude get new tools. Add it once and your assistant calls Legwork on its own whenever it needs someone on the ground. No code: you just ask, <em>"Is the pharmacy on Allen Avenue open right now?"</em></p>
+<pre><code># Claude Code
+claude mcp add legwork -- node "/path/to/legwork-agent/mcp.ts"
+
+# Claude Desktop: Settings → Developer → Edit Config
+{ "mcpServers": { "legwork": { "command": "node", "args": ["/path/to/legwork-agent/mcp.ts"] } } }</code></pre>
+        <p class="small muted">Your assistant gets three tools: <code>ask_person_nearby</code>, <code>get_answer</code> (pays the person and returns the answer) and <code>list_my_errands</code>.</p>
+      </div>
       <details class="api"><summary>Adding Legwork to an agent you already have? The code</summary>
 <pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core\n// then copy src/agent.ts and src/chain.ts from github.com/Rampop01/legwork
 import { postErrand, getAnswer } from "./agent.ts";

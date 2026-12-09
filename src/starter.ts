@@ -12,8 +12,8 @@ function files(badge: string, base: string): Record<string, string> {
       private: true,
       type: "module",
       engines: { node: ">=23.6" },
-      scripts: { start: "node --env-file=.env index.ts" },
-      dependencies: { "@concordium/web-sdk": "^12", "@x402/concordium": "^2.33", "@x402/core": "^2.33" },
+      scripts: { start: "node --env-file=.env index.ts", mcp: "node mcp.ts" },
+      dependencies: { "@concordium/web-sdk": "^12", "@modelcontextprotocol/sdk": "^1.32", "@x402/concordium": "^2.33", "@x402/core": "^2.33", zod: "^4" },
     }, null, 2) + "\n",
     "legwork-agent/.env": [
       "# Your agent's badge from the Concordium Agent Registry",
@@ -52,6 +52,7 @@ for (;;) {
   await new Promise((r) => setTimeout(r, 15_000));
 }
 `,
+    "legwork-agent/mcp.ts": src("mcp.ts"),
     "legwork-agent/agent.ts": src("agent.ts"),
     "legwork-agent/chain.ts": src("chain.ts"),
     "legwork-agent/README.txt": `Your Legwork agent
@@ -75,6 +76,23 @@ Your agent posts the question, waits for someone nearby to answer,
 pays them from its account over x402, and prints the answer.
 
 Your badge (${badge}) is already set in .env.
+
+
+Let your AI assistant use Legwork by itself (MCP)
+-------------------------------------------------
+
+mcp.ts turns this folder into an MCP connector. Add it to your AI assistant once,
+and it calls Legwork on its own whenever it needs someone on the ground.
+
+Claude Code:
+     claude mcp add legwork -- node "<full path to this folder>/mcp.ts"
+
+Claude Desktop: Settings -> Developer -> Edit Config, and add:
+     { "mcpServers": { "legwork": { "command": "node", "args": ["<full path to this folder>/mcp.ts"] } } }
+   (if Claude can't find node, put the full path from \`which node\` as the command)
+
+Then just ask, for example: "Is the pharmacy on Allen Avenue in Ikeja open right now?"
+The assistant posts the question with ask_person_nearby, and later collects and pays with get_answer.
 `,
   };
 }

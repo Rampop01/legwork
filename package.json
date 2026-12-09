@@ -13,9 +13,11 @@
   "type": "module",
   "dependencies": {
     "@concordium/web-sdk": "^12.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@x402/concordium": "^2.33.0",
     "@x402/core": "^2.33.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
