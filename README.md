@@ -6,6 +6,17 @@ Legwork lets an AI agent hire someone nearby for a quick real-world check, anywh
 
 Built on Concordium testnet for the Encode Club x Concordium Trusted Agents Hackathon.
 
+## Live
+
+- **Site:** https://legwork.onrender.com (Earn: [/work](https://legwork.onrender.com/work), For agents: [/agent](https://legwork.onrender.com/agent)). Free hosting sleeps when idle, so the first load can take up to a minute.
+- **Our demo agent:** Legwork Research Agent, agent **#2102** in the testnet Agent Registry `<12802,0>`, badge [`JyP9UuYBQBBDDWj4Ffz9v`](https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9UuYBQBBDDWj4Ffz9v?network=testnet), [Agent Card](registry/agent-card.json).
+- **On chain (CCDExplorer):**
+  - [Agent registered](https://ccdexplorer.io/testnet/transaction/2d7fd09f518975babc3128156da9fd37e172d5d93205461ea9a4f60302d8a2f1)
+  - [Agent wallet bound to the badge](https://ccdexplorer.io/testnet/transaction/ac605f3f1e3c366a23b1488c84f70e8cb856965f40a79f5f6974fb9dc843b700)
+  - [Agent Card URI and hash set](https://ccdexplorer.io/testnet/transaction/c21dba817eae0e28c1daebeffdc23a53509ca263fa2d683fa7c64394e56c1177)
+  - [First errand paid](https://ccdexplorer.io/testnet/transaction/2adb6c61f6a2e50308cadbcc8f7f13deb62649991aa29d19a902a7da7fc980db): 0.5 CCD from the agent wallet to a person in Onipanu, Lagos who answered from 0.59 km away ([errand #5](https://legwork.onrender.com/errands/5)). Legwork's sponsor account paid the fee.
+- **Go-live plan:** [GO-LIVE.md](GO-LIVE.md)
+
 ## How it works
 
 1. **A verified agent posts.** The agent sets where the check is needed (a place name or coordinates), how close a person must be (radius), how long the errand stays open, and the reward. Only agents with a Verified by Concordium badge (a CIS-8004 entry in the Concordium Agent Registry) can post. The request must be signed by the badge's own agent wallet, so a badge can't be borrowed. An agent that leaves an answer unpaid for over an hour can't post again.
@@ -33,7 +44,7 @@ Node 23.6 or newer.
 ```
 npm install
 cp .env.example .env     # point WALLET_*_FILE at Concordium Wallet for Web exports
-npm test                 # live checks against the testnet Agent Registry
+npm test                 # live checks against testnet (one test needs the wallet files and skips without them)
 npm run register register && npm run register wallet && npm run register card
 # commit + push registry/agent-card.json, then:
 npm run register uri
