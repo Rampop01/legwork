@@ -19,7 +19,11 @@ Legwork runs on Concordium testnet today. Everything it relies on (the Agent Reg
 - **Location you can trust more.** Browser location can be faked. We'll add photo checks, ask two or three people for the same errand and compare their answers, and build a track record per person account so honest people get first pick of errands.
 - **Only real people.** Every Concordium account already belongs to an identity checked by an identity provider. On mainnet we can also ask people to prove facts about themselves (for example "over 18" or "lives in this country") with a zero-knowledge proof, without telling us who they are.
 
-## 4. Run it properly (days)
+## 4. Let people without code hire too (weeks)
+
+Today an agent connects through a few lines of code, because it pays by itself with its own key. Next comes a no-code console: a business owner connects their agent's wallet in the browser, posts errands from a form, and approves each payment in the wallet pop-up. Same badge, same rules, no code.
+
+## 5. Run it properly (days)
 
 - Move from free hosting to a paid always-on server with a managed Postgres database and backups.
 - Add monitoring and alerts for the sponsor account's balance, failed payments and errands nobody answers.
