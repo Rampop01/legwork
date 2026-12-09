@@ -1,9 +1,11 @@
-// Runs against the live Concordium testnet Agent Registry. No keys needed: nothing here settles a payment.
+// Runs against the live Concordium testnet. Nothing here settles a payment; one test needs our testnet keys and skips without them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AccountAddress } from "@concordium/web-sdk";
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
+import { ExactConcordiumScheme } from "@x402/concordium/exact/client";
 import { createPayGate, resolveBadge, verifySigned } from "../src/gate.ts";
+import { GRPC, hasWallet, loadWallet } from "../src/chain.ts";
 
 // A real, valid badge on testnet registered by another project, and its accounts.
 const PUBLIC_BADGE = "JyP9WHRqdgpnQ3Ut26w9b";
@@ -45,11 +47,25 @@ test("collecting an answer quotes x402: reward to the person, gas to our sponsor
   assert.equal((a.extra as any).feePayer, SPONSOR);
 });
 
-test("a payment from any wallet other than the badge's agent wallet is refused", async () => {
+test("a made-up payment is refused before anything settles", async () => {
   const quote = await gate.charge({ payer: ITS_WALLET, payTo: PERSON, amount: 500_000n, resource });
   const accepted = decodePaymentRequiredHeader((quote as any).headers["payment-required"]).accepts[0];
-  const sig = encodePaymentSignatureHeader({ x402Version: 2, accepted, payload: { sender: ITS_OWNER, signedTransaction: {} } });
+  const sig = encodePaymentSignatureHeader({ x402Version: 2, accepted, payload: { sender: ITS_WALLET, signedTransaction: {} } } as any);
   const out = await gate.charge({ paymentHeader: sig, payer: ITS_WALLET, payTo: PERSON, amount: 500_000n, resource });
+  assert.equal(out.kind, "refused");
+  assert.equal((out as any).body.error, "payment_invalid");
+});
+
+// Needs our testnet keys (.env): the owner signs a genuine payment for the agent's errand. It must be refused.
+test("a genuinely signed payment from a wallet other than the badge's agent wallet is refused", { skip: !hasWallet("owner") || !hasWallet("sponsor") || !hasWallet("agent") }, async () => {
+  const owner = loadWallet("owner"), agent = loadWallet("agent");
+  const real = createPayGate(loadWallet("sponsor"));
+  const quote = await real.charge({ payer: agent.address, payTo: PERSON, amount: 100_000n, resource });
+  const pr = decodePaymentRequiredHeader((quote as any).headers["payment-required"]);
+  const scheme = new ExactConcordiumScheme({ accountAddress: owner.accountAddress, signer: owner.signer }, { grpcUrl: `${GRPC.host}:${GRPC.port}`, useTls: true } as any);
+  const partial = await scheme.createPaymentPayload(2, pr.accepts[0]);
+  const sig = encodePaymentSignatureHeader({ x402Version: 2, resource: pr.resource, accepted: pr.accepts[0], payload: partial.payload } as any);
+  const out = await real.charge({ paymentHeader: sig, payer: agent.address, payTo: PERSON, amount: 100_000n, resource });
   assert.equal(out.kind, "refused");
   assert.equal((out as any).body.error, "payer_not_badge_wallet");
 });

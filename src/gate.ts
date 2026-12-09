@@ -81,12 +81,13 @@ export function createPayGate(sponsor: Wallet) {
     }
     let payload;
     try { payload = decodePaymentSignatureHeader(opts.paymentHeader); } catch { return { kind: "refused", status: 403, body: { error: "bad_payment_header" } }; }
-    const sender = String((payload.payload as any)?.sender ?? "");
-    if (sender !== opts.payer) {
-      return { kind: "refused", status: 403, body: { error: "payer_not_badge_wallet", message: `This badge's agent wallet is ${opts.payer}, but the payment comes from ${sender}. A badge can't be borrowed.` } };
-    }
     const v = await facilitator.verify(payload, req);
     if (!v.isValid) return { kind: "refused", status: 403, body: { error: "payment_invalid", reason: v.invalidReason } };
+    // The payer is the verified sender of the signed transaction, not a field anyone could fill in.
+    const sender = String(v.payer ?? "");
+    if (sender !== opts.payer) {
+      return { kind: "refused", status: 403, body: { error: "payer_not_badge_wallet", message: `This badge's agent wallet is ${opts.payer}, but the payment comes from ${sender || "an unknown account"}. A badge can't be borrowed.` } };
+    }
     const s = await facilitator.settle(payload, req);
     if (!s.success) return { kind: "refused", status: 403, body: { error: "settlement_failed", reason: s.errorReason } };
     return { kind: "settled", settled: { tx: s.transaction, explorer: explorerTx(s.transaction), payer: sender, headers: { "payment-response": encodePaymentResponseHeader(s) } } };
