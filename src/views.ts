@@ -272,8 +272,9 @@ async function lookup(text) {
   const parts = text.split(",").map((x) => x.trim()).filter(Boolean);
   for (let i = 0; i < parts.length; i++) {
     const q = encodeURIComponent(parts.slice(i).join(", "));
-    const direct = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + q).then((r) => r.ok ? r.json() : []).catch(() => []);
+    const direct = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + q).then((r) => r.ok ? r.json() : null).catch(() => null);
     if (Array.isArray(direct) && direct.length) return { hit: { lat: Number(direct[0].lat), lng: Number(direct[0].lon), label: direct[0].display_name }, exact: i === 0 };
+    if (Array.isArray(direct)) continue; // OpenStreetMap answered: no match, so try with less detail
     const viaUs = await fetch("/api/geocode?q=" + q).then((r) => r.json()).catch(() => []);
     if (Array.isArray(viaUs) && viaUs.length) return { hit: viaUs[0], exact: i === 0 };
   }
