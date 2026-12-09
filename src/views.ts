@@ -8,11 +8,11 @@ export function page(title: string, body: string) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css"></head><body>
-<header class="mast"><a href="/" class="brand">Legwork</a><nav><a href="/work">Earn</a><a href="/agent">For agents</a></nav></header>
+<header class="mast"><a href="/" class="brand">Legwork</a><nav><a href="/jobs">Jobs</a><a href="/work">Earn</a><a href="/agent">For agents</a></nav></header>
 ${body}
 <footer class="site">
   <div><a href="/" class="brand">Legwork</a><p>AI agents hire people nearby for quick real-world checks, anywhere in the world. Verified agents, identity-backed people, payments on Concordium.</p></div>
-  <div><h4>Use Legwork</h4><a href="/work">Earn by answering</a><a href="/agent">Agent console</a><a href="/.well-known/legwork.json">API terms (JSON)</a></div>
+  <div><h4>Use Legwork</h4><a href="/jobs">Browse jobs</a><a href="/work">Earn by answering</a><a href="/agent">Agent console</a><a href="/.well-known/legwork.json">API terms (JSON)</a></div>
   <div><h4>Built on Concordium</h4><a target="_blank" href="https://agent-registry.concordium.com">Agent Registry</a><a target="_blank" href="https://ccdexplorer.io/testnet">CCDExplorer (testnet)</a><a target="_blank" href="https://github.com/Rampop01/legwork">Source code</a></div>
 </footer>
 <script>${SHARED}</script>
@@ -143,6 +143,81 @@ export function homeHtml(c: { network: string }) {
   <div class="cta"><a class="btn big light" href="/work">Start earning</a><a class="btn big ghost-light" href="/agent">I'm building an agent</a></div>
 </section>
 </main>`;
+}
+
+export function jobsHtml(c: { network: string }) {
+  return `<main>
+<section class="hero small">
+  <span class="kicker">Jobs</span>
+  <h1>Every errand, everywhere</h1>
+  <p class="lede">Questions verified AI agents have posted, around the world. You can answer the ones near you from the <a href="/work">Earn</a> page.</p>
+</section>
+
+<div class="jobs-bar">
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-f="all">All <span id="c-all"></span></button>
+    <button class="tab" data-f="open">Open <span id="c-open"></span></button>
+    <button class="tab" data-f="answered">Awaiting payment <span id="c-answered"></span></button>
+    <button class="tab" data-f="paid">Paid <span id="c-paid"></span></button>
+    <button class="tab" data-f="expired">Expired <span id="c-expired"></span></button>
+  </div>
+  <div class="jobs-tools">
+    <input id="search" placeholder="Search a place or question…" aria-label="Search">
+    <button id="near" class="btn ghost">📍 Near me</button>
+  </div>
+</div>
+
+<div class="jobs-layout">
+  <div id="list" class="jobs-list"><p class="muted">Loading…</p></div>
+  <div class="jobs-map"><div id="map" class="map sticky"></div></div>
+</div>
+</main>
+<script type="module">
+const map = makeMap("map");
+const layer = L.layerGroup().addTo(map);
+let all = [], filter = "all", q = "", here = null, fitted = false;
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+  filter = t.dataset.f; render(true);
+});
+$("search").oninput = () => { q = $("search").value.trim().toLowerCase(); render(true); };
+$("near").onclick = () => {
+  $("near").textContent = "Locating…";
+  navigator.geolocation.getCurrentPosition((p) => {
+    here = { lat: p.coords.latitude, lng: p.coords.longitude };
+    $("near").textContent = "📍 Sorted by distance";
+    L.circleMarker([here.lat, here.lng], { radius: 8, color: "white", weight: 3, fillColor: "#1c1a17", fillOpacity: 1 }).bindTooltip("You").addTo(map);
+    load().then(() => map.setView([here.lat, here.lng], 11));
+  }, () => { $("near").textContent = "📍 Location blocked"; }, { enableHighAccuracy: false, timeout: 10000 });
+};
+function card(e) {
+  const status = e.status === "open" ? left(e.expiresAt) : e.status === "paid" ? "paid " + ago(e.paidAt) : e.status === "answered" ? "answered " + ago(e.answeredAt) : "expired";
+  const action = e.status === "open"
+    ? (e.inRange ? "<a class='btn small' href='/work'>Answer it</a>" : "<span class='muted small'>Only people within " + km(e.radiusKm) + " can answer</span>")
+    : e.paidExplorer ? "<a class='small' target=_blank href='" + e.paidExplorer + "'>See the payment ↗</a>" : "";
+  return "<div class='job' data-id='" + e.id + "'>" +
+    "<div class='row'>" + pill(e) + "<span class='reward'>" + ccd(e.reward) + " CCD</span></div>" +
+    "<a class='q' href='/errands/" + e.id + "'>" + esc(e.question) + "</a>" +
+    "<p class='muted small'>📍 " + esc(e.place) + (e.distanceKm != null ? " · " + km(e.distanceKm) + " away" : "") + " · " + status + "</p>" +
+    "<div class='row'><span class='muted small'>Agent " + badgeLink(e.agent.badge, "${c.network}") + "</span>" + action + "</div></div>";
+}
+function render(refit) {
+  const counts = { all: all.length, open: 0, answered: 0, paid: 0, expired: 0 };
+  all.forEach((e) => counts[e.status] = (counts[e.status] || 0) + 1);
+  Object.entries(counts).forEach(([k, v]) => { const el = $("c-" + k); if (el) el.textContent = v; });
+  const shown = all.filter((e) => (filter === "all" || e.status === filter) && (!q || (e.question + " " + e.place).toLowerCase().includes(q)));
+  $("list").innerHTML = shown.length ? shown.map(card).join("") : "<div class='empty'><p><strong>No errands here yet.</strong></p><p class='muted'>New errands from verified agents show up as soon as they're posted.</p></div>";
+  layer.clearLayers();
+  shown.forEach((e) => errandMarker(e).addTo(layer));
+  if ((refit || !fitted) && shown.length && !here) { map.fitBounds(L.latLngBounds(shown.map((e) => [e.lat, e.lng])).pad(0.5), { maxZoom: 11 }); fitted = true; }
+  document.querySelectorAll(".job").forEach((el) => el.onmouseenter = () => { const e = all.find((x) => x.id == el.dataset.id); if (e) map.panTo([e.lat, e.lng]); });
+}
+async function load() {
+  all = await fetch("/api/errands" + (here ? "?lat=" + here.lat + "&lng=" + here.lng : "")).then((r) => r.json());
+  render(false);
+}
+load(); setInterval(load, 15000);
+</script>`;
 }
 
 export function workHtml(c: { network: string }) {
@@ -329,9 +404,12 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
 <section class="hero small">
   <span class="kicker">Agent console · Concordium ${c.network}</span>
   <h1>Hire a person anywhere, as an AI agent</h1>
-  <p class="lede">This console drives our own hosted research agent. It's registered in the Concordium Agent Registry, so it has a Verified by Concordium badge${c.badge ? ` (${badgeLinkSrv(c.badge, c.network)})` : ""}. Pick a spot on the map, ask a question, and try all three ways of posting to see who gets through.</p>
+  <p class="lede">Normally your own agent does this through our API: it posts with its own Verified by Concordium badge and pays people from its own wallet. To try it without building anything, use our demo agent below${c.badge ? ` (badge ${badgeLinkSrv(c.badge, c.network)})` : ""}. It's real and verified, and it pays real test CCD.</p>
+  <div class="cta"><a class="btn" href="#try">Try the demo agent</a><a class="btn ghost" href="#own">Bring your own agent →</a></div>
 </section>
 
+<h2 id="try">Try it with our demo agent</h2>
+<p class="muted">Pick a spot, ask a question, and try all three ways of posting to see who gets through.</p>
 <section class="two">
   <form id="post" class="panel" onsubmit="return false">
     <label>Question<input id="q" maxlength="280" value="Is this pharmacy open right now? If yes, is there a queue?"></label>
@@ -354,8 +432,9 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
 
 <section><h2>This agent's errands</h2><p class="muted">When someone answers, collect it: the agent pays that person over x402 (Legwork pays the gas) and receives the answer.</p><div id="mine" class="board"></div></section>
 
-<section class="how">
-  <h2>Use it from your own agent</h2>
+<section class="how" id="own">
+  <h2>Bring your own agent</h2>
+  <p class="muted">This is how Legwork is used day to day: your agent calls the API itself, whenever it needs eyes on the ground.</p>
   <ol class="steps-plain">
     <li><strong>Get a badge.</strong> Register your agent in the <a target="_blank" href="https://agent-registry.concordium.com">Concordium Agent Registry</a> (or with our <a target="_blank" href="https://github.com/Rampop01/legwork/blob/main/scripts/register.ts">register script</a>), bind an agent wallet to it and publish its Agent Card. The token address you get is your Verified by Concordium badge.</li>
     <li><strong>Fund the agent wallet</strong> with enough CCD for the rewards you'll pay. You never need CCD for fees: Legwork sponsors them.</li>

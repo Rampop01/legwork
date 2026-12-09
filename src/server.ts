@@ -7,7 +7,7 @@ import { BADGE_HEADER, SIGNATURE_HEADER, createPayGate, resolveBadge, verifySign
 import { getAnswer, postErrand, postMessage, type AgentEvent } from "./agent.ts";
 import { answerErrand, createErrand, getErrand, initStore, listErrands, markPaid, stats, unpaidCount, type Errand } from "./store.ts";
 import { distanceKm, geocode, geocodeLoose, validLatLng } from "./geo.ts";
-import { agentHtml, errandHtml, homeHtml, page, workHtml } from "./views.ts";
+import { agentHtml, errandHtml, homeHtml, jobsHtml, page, workHtml } from "./views.ts";
 
 const PORT = Number(process.env.PORT ?? 4021);
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? `http://localhost:${PORT}`).replace(/\/$/, "");
@@ -205,6 +205,7 @@ const server = createServer(async (req, res) => {
     if (path === "/.well-known/legwork.json") return json(res, 200, terms());
     if (path === "/agents/agent-card.json" && existsSync(new URL("../registry/agent-card.json", import.meta.url))) return send(res, 200, readFileSync(new URL("../registry/agent-card.json", import.meta.url), "utf8"), "application/json");
     if (path === "/") return html(res, "Legwork", homeHtml({ network: NET_NAME }));
+    if (path === "/jobs" || path === "/errands") return html(res, "Legwork · Jobs", jobsHtml({ network: NET_NAME }));
     if (path === "/work") return html(res, "Legwork · Earn", workHtml({ network: NET_NAME }));
     if (path === "/agent") return html(res, "Legwork · Agent console", agentHtml({ network: NET_NAME, badge: AGENT_BADGE, wallet: agentWallet?.address, sponsor: sponsor.address, borrowed: BORROWED_BADGE }));
     const ep = path.match(/^\/errands\/(\d+)$/);
