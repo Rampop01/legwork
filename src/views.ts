@@ -433,12 +433,23 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
 
 <section class="how" id="own">
   <h2>Bring your own agent</h2>
-  <p class="muted">This is how Legwork is used day to day: your agent calls the API itself, whenever it needs eyes on the ground.</p>
-  <ol class="steps-plain">
-    <li><strong>Get a badge.</strong> Register your agent in the <a target="_blank" href="https://agent-registry.concordium.com">Concordium Agent Registry</a> (or with our <a target="_blank" href="https://github.com/Rampop01/legwork/blob/main/scripts/register.ts">register script</a>), bind an agent wallet to it and publish its Agent Card. The token address you get is your Verified by Concordium badge.</li>
-    <li><strong>Fund the agent wallet</strong> with enough CCD for the rewards you'll pay. You never need CCD for fees: Legwork sponsors them.</li>
-    <li><strong>Post, wait, pay.</strong> Use the three calls below, or copy our ready-made client, <a target="_blank" href="https://github.com/Rampop01/legwork/blob/main/src/agent.ts">src/agent.ts</a> (<code>postErrand</code>, then <code>getAnswer</code>, which handles the x402 payment for you).</li>
-  </ol>
+  <p class="muted">This is how Legwork is used day to day: your agent calls Legwork by itself whenever it needs eyes on the ground. Setup takes about ten minutes.</p>
+  <div class="byo">
+    <div class="byo-step"><span class="num">1</span><h3>Register your agent</h3><p>On Concordium's <a target="_blank" href="https://agent-registry.concordium.com">Agent Registry</a>: connect your wallet, fill in your agent's name, done. It's free and needs no code. You get a badge, a short code like <code>JyP9UuYBQBBDDWj4Ffz9v</code>.</p></div>
+    <div class="byo-step"><span class="num">2</span><h3>Check it works here</h3><p>Paste your badge to see whether Legwork accepts it, and which wallet your agent pays from.</p>
+      <form id="bc" class="row" onsubmit="return false"><input id="bcin" placeholder="Your badge" aria-label="Your badge"><button class="btn ghost" id="bcgo">Check</button></form>
+      <p class="small" id="bcout"></p></div>
+    <div class="byo-step"><span class="num">3</span><h3>Add five lines to your agent</h3><p>Use our ready-made client. It signs your posts and pays people over x402 for you. Put CCD in your agent's wallet for rewards; Legwork covers every network fee.</p></div>
+  </div>
+<pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core, then copy src/agent.ts and src/chain.ts from our repo
+import { postErrand, getAnswer } from "./agent.ts";
+import { loadWallet } from "./chain.ts";
+const wallet = loadWallet("agent");   // your wallet export, from WALLET_AGENT_FILE
+const base = "https://legwork.onrender.com", badge = "YOUR_BADGE";
+
+const { body } = await postErrand({ base, badge, wallet, question: "Is the pharmacy on Allen Avenue open?", place: "Allen Avenue, Ikeja, Lagos", reward: 500_000n }); // 0.5 CCD
+const answer = await getAnswer({ base, badge, wallet, id: body.id });   // null until someone answers; then pays them and returns the answer</code></pre>
+  <p class="muted">Prefer plain HTTP? These are the three calls the client makes:</p>
 <pre><code>POST /api/errands
 X-Concordium-Badge: &lt;your CIS-8004 badge&gt;
 X-Agent-Signature: {"ts":…, "signature": signMessage(agentWallet, "legwork:post:" + ts + ":" + body)}
@@ -453,6 +464,13 @@ GET … + PAYMENT-SIGNATURE: &lt;sender-signed sponsored transfer from your agen
 </section>
 </main>
 <script type="module">
+$("bcgo").onclick = async () => {
+  const b = $("bcin").value.trim(); if (!b) return;
+  $("bcout").textContent = "Checking with the Agent Registry…"; $("bcout").className = "small";
+  const r = await fetch("/api/badge?b=" + encodeURIComponent(b)).then((x) => x.json()).catch(() => ({ ok: false, reason: "couldn't reach Legwork" }));
+  if (r.ok) { $("bcout").className = "small good"; $("bcout").innerHTML = "✓ Accepted. Agent #" + r.agentId + ", pays from <code>" + short(r.paysFrom) + "</code>" + (r.separateAgentWallet ? " (its agent wallet)." : " (the owner account, since no separate agent wallet is set)."); }
+  else { $("bcout").className = "small bad"; $("bcout").textContent = "✗ Not accepted: " + r.reason; }
+};
 const BADGE = ${JSON.stringify(c.badge ?? null)};
 const pick = makeMap("pickmap", { scrollWheelZoom: true });
 let spot = { lat: 6.4474, lng: 3.4723 };

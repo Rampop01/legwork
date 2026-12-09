@@ -223,6 +223,11 @@ const server = createServer(async (req, res) => {
       if (here) list.sort((a: any, b: any) => a.distanceKm - b.distanceKm);
       return json(res, 200, list);
     }
+    if (path === "/api/badge") {
+      const b = String(url.searchParams.get("b") ?? "").trim().slice(0, 64);
+      const r = await resolveBadge(b || undefined);
+      return json(res, 200, r.ok ? { ok: true, badge: r.agent.badge, agentId: r.agent.tokenId, owner: r.agent.owner, paysFrom: r.agent.wallet, separateAgentWallet: r.agent.wallet !== r.agent.owner } : { ok: false, reason: r.reason });
+    }
     if (path === "/api/geocode") {
       try { return json(res, 200, await geocode(String(url.searchParams.get("q") ?? "").slice(0, 200))); } catch (e) { return json(res, 502, { error: "geocoder_unavailable" }); }
     }

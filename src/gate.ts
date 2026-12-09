@@ -26,7 +26,7 @@ export async function resolveBadge(badge: string | undefined): Promise<BadgeResu
   try {
     const check = await checkBadge(badge);
     if (!check.badge_valid || check.token_id == null) {
-      r = { ok: false, reason: `badge ${badge} is not valid in the Agent Registry` };
+      r = { ok: false, reason: `badge ${badge} is not valid in the Agent Registry${check.issues?.length ? `: ${check.issues.map((i: any) => typeof i === "string" ? i : i.message ?? JSON.stringify(i)).join("; ")}` : ""}` };
     } else {
       const a = await agentOf(check.token_id);
       r = a.status !== "Active"

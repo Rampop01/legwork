@@ -5,7 +5,9 @@ import { signMessage } from "@concordium/web-sdk";
 import { ExactConcordiumScheme } from "@x402/concordium/exact/client";
 import { decodePaymentRequiredHeader, decodePaymentResponseHeader, encodePaymentSignatureHeader } from "@x402/core/http";
 import { GRPC, explorerTx, type Wallet } from "./chain.ts";
-import { BADGE_HEADER, SIGNATURE_HEADER } from "./gate.ts";
+// Same header names the server reads (src/gate.ts); kept here so this file only needs chain.ts.
+const BADGE_HEADER = "x-concordium-badge";
+const SIGNATURE_HEADER = "x-agent-signature";
 
 export const postMessage = (body: string, ts: number) => `legwork:post:${ts}:${body}`;
 

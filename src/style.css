@@ -214,3 +214,13 @@ footer.site p { margin: 0; max-width: 380px; }
 @media (max-width: 900px) { .map.jobs-strip { height: 220px; } .jobs-tools, .jobs-tools input { width: 100%; } }
 .jobs-list .empty, .jobs-list > p { grid-column: 1 / -1; }
 .job .row a.small, .job .row .btn { white-space: nowrap; }
+
+/* Bring your own agent */
+.byo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+.byo-step { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; }
+.byo-step h3 { margin: 10px 0 6px; font-size: 17px; }
+.byo-step p { margin: 0 0 8px; font-size: 14.5px; }
+.byo-step form input { margin: 0; }
+.byo-step form .btn { margin: 0; padding: 10px 14px; }
+p.good { color: var(--good); } p.bad { color: var(--bad); }
+@media (max-width: 900px) { .byo { grid-template-columns: 1fr; } }
