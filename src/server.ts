@@ -147,7 +147,7 @@ async function answerRoute(req: IncomingMessage, res: ServerResponse, id: number
     if (out.kind === "quote") return json(res, 402, out.body, out.headers);
     if (out.kind === "refused") return json(res, out.status, out.body);
     await markPaid(id, out.settled.tx);
-    return json(res, 200, { id, question: e.question, place: e.place, answer: e.answer, photo: e.photo, worker: e.worker, answeredAt: e.answeredAt, paidTx: out.settled.tx, explorer: out.settled.explorer }, { ...out.settled.headers, "legwork-receipt": out.settled.explorer });
+    return json(res, 200, { id, question: e.question, place: e.place, answer: e.answer, photo: e.photo, worker: e.worker, workerDistanceKm: e.workerDistanceKm ?? null, answeredAt: e.answeredAt, paidTx: out.settled.tx, explorer: out.settled.explorer }, { ...out.settled.headers, "legwork-receipt": out.settled.explorer });
   } finally {
     settling.delete(id);
   }

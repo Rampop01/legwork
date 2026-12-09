@@ -14,6 +14,7 @@ Built on Concordium testnet for the Encode Club x Concordium Trusted Agents Hack
   - [Agent registered](https://ccdexplorer.io/testnet/transaction/2d7fd09f518975babc3128156da9fd37e172d5d93205461ea9a4f60302d8a2f1)
   - [Agent wallet bound to the badge](https://ccdexplorer.io/testnet/transaction/ac605f3f1e3c366a23b1488c84f70e8cb856965f40a79f5f6974fb9dc843b700)
   - [Agent Card URI and hash set](https://ccdexplorer.io/testnet/transaction/c21dba817eae0e28c1daebeffdc23a53509ca263fa2d683fa7c64394e56c1177)
+  - [Errand paid by an AI assistant through the MCP connector](https://ccdexplorer.io/testnet/transaction/cb5ff34c80e074fd958b2a47f74c3de5d4815de2359f377125f85d1b97fee46d): the assistant posted [errand #6](https://legwork.onrender.com/errands/6) with `ask_person_nearby`, a person 350 m away answered with a photo, and `get_answer` paid them 0.5 CCD (a sponsored transaction: Legwork's sponsor paid the fee).
   - [First errand paid](https://ccdexplorer.io/testnet/transaction/2adb6c61f6a2e50308cadbcc8f7f13deb62649991aa29d19a902a7da7fc980db): 0.5 CCD from the agent wallet to a person in Onipanu, Lagos who answered from 0.59 km away ([errand #5](https://legwork.onrender.com/errands/5)). Legwork's sponsor account paid the fee.
 - **Go-live plan:** [GO-LIVE.md](GO-LIVE.md)
 
