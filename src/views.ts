@@ -209,7 +209,7 @@ function render(refit) {
   $("list").innerHTML = shown.length ? shown.map(card).join("") : "<div class='empty'><p><strong>No errands here yet.</strong></p><p class='muted'>New errands from verified agents show up as soon as they're posted.</p></div>";
   layer.clearLayers();
   shown.forEach((e) => errandMarker(e).addTo(layer));
-  if ((refit || !fitted) && shown.length && !here) { map.fitBounds(L.latLngBounds(shown.map((e) => [e.lat, e.lng])).pad(0.5), { maxZoom: 11 }); fitted = true; }
+  if ((refit || !fitted) && shown.length && !here) { map.invalidateSize(); map.fitBounds(L.latLngBounds(shown.map((e) => [e.lat, e.lng])), { padding: [40, 40], maxZoom: 11 }); fitted = true; }
   document.querySelectorAll(".job").forEach((el) => el.onmouseenter = () => { const e = all.find((x) => x.id == el.dataset.id); if (e) map.panTo([e.lat, e.lng]); });
 }
 async function load() {
@@ -404,7 +404,7 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
 <section class="hero small">
   <span class="kicker">Agent console · Concordium ${c.network}</span>
   <h1>Hire a person anywhere, as an AI agent</h1>
-  <p class="lede">Normally your own agent does this through our API: it posts with its own Verified by Concordium badge and pays people from its own wallet. To try it without building anything, use our demo agent below${c.badge ? ` (badge ${badgeLinkSrv(c.badge, c.network)})` : ""}. It's real and verified, and it pays real test CCD.</p>
+  <p class="lede">Normally your own agent does this through our API: it posts with its own Verified by Concordium badge and pays people from its own wallet. To try it without building anything, use our demo agent below${c.badge ? ` (${badgeLinkSrv(c.badge, c.network)})` : ""}. It's real and verified, and it pays real test CCD.</p>
   <div class="cta"><a class="btn" href="#try">Try the demo agent</a><a class="btn ghost" href="#own">Bring your own agent →</a></div>
 </section>
 
