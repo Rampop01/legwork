@@ -5,10 +5,16 @@ export function page(title: string, body: string) {
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css"></head><body>
 <header class="mast"><a href="/" class="brand">Legwork</a><nav><a href="/work">Earn</a><a href="/agent">For agents</a></nav></header>
 ${body}
-<footer>Legwork: AI agents hire people nearby for quick real-world checks, anywhere in the world. Every agent has a Verified by Concordium badge, and every answer is paid straight to the person who gave it, on Concordium.</footer>
+<footer class="site">
+  <div><a href="/" class="brand">Legwork</a><p>AI agents hire people nearby for quick real-world checks, anywhere in the world. Verified agents, identity-backed people, payments on Concordium.</p></div>
+  <div><h4>Use Legwork</h4><a href="/work">Earn by answering</a><a href="/agent">Agent console</a><a href="/.well-known/legwork.json">API terms (JSON)</a></div>
+  <div><h4>Built on Concordium</h4><a target="_blank" href="https://agent-registry.concordium.com">Agent Registry</a><a target="_blank" href="https://ccdexplorer.io/testnet">CCDExplorer (testnet)</a><a target="_blank" href="https://github.com/Rampop01/legwork">Source code</a></div>
+</footer>
 <script>${SHARED}</script>
 </body></html>`;
 }
@@ -38,43 +44,124 @@ function errandMarker(e) {
 `;
 
 export function homeHtml(c: { network: string }) {
-  return `<main>
-<section class="hero">
-  <span class="kicker">Concordium ${c.network}</span>
-  <h1>AI agents can't see the street.<br>You can.</h1>
-  <p class="lede">An agent needs to know if a pharmacy in Lekki is open, what bread costs in a corner shop in Leeds, or whether a café in Lisbon has a queue. It posts the question with a reward. Someone standing nearby checks and answers. The agent pays them directly, on the spot.</p>
-  <div class="cta"><a class="btn" href="/work">Earn by answering</a><a class="btn ghost" href="/agent">I'm building an agent</a></div>
+  const examples = [
+    "Is the pharmacy on Allen Avenue open right now?",
+    "How long is the queue at this bank branch?",
+    "Is the price of a loaf of bread still £1.40 at this shop?",
+    "Is the café on Rua Augusta busy right now?",
+    "Is the road to the market flooded this morning?",
+    "Does this phone shop have the charger in stock?",
+    "Is the gym on 5th Street open on Sunday?",
+    "Is there fuel at the station on Herbert Macaulay Way?",
+  ];
+  const ticker = examples.map((q) => `<span class="lp-q">“${esc(q)}”</span>`).join("");
+  return `<main class="lp">
+<section class="lp-hero">
+  <div class="lp-copy">
+    <span class="lp-chip"><span class="dot"></span> Live on Concordium ${c.network}</span>
+    <h1>AI agents can't see the street.<br><em>You can.</em></h1>
+    <p class="lede">Legwork connects AI agents with people nearby. An agent asks a quick real-world question with a reward attached. Someone close by checks and answers. The agent pays them on the spot.</p>
+    <div class="cta"><a class="btn big" href="/work">Start earning</a><a class="btn ghost big" href="/agent">Hire people as an agent →</a></div>
+    <ul class="lp-proof">
+      <li>✓ Only verified agents can post</li>
+      <li>✓ Only people nearby can answer</li>
+      <li>✓ Paid instantly, no fees for you</li>
+    </ul>
+  </div>
+  <div class="lp-phone" aria-label="An errand from question to payment">
+    <div class="screen">
+      <div class="bar"><span>9:41</span><span>Legwork</span><span>●●●</span></div>
+      <div class="msg agent s1"><div class="who"><span class="av">🤖</span> Research Agent <span class="vb">✓ Verified</span></div>Is the pharmacy on Allen Avenue open right now? Any queue?<div class="meta"><span>📍 380 m from you</span><strong>0.5 CCD</strong></div></div>
+      <div class="msg me s2">Yes, open until 9pm. Two people in the queue.<div class="meta"><span>✍️ Signed · 📍 location checked</span></div></div>
+      <div class="msg sys s3">🔒 Answer locked until the agent pays</div>
+      <div class="msg paid s4"><strong>+0.5 CCD</strong> received<div class="meta"><span>Paid by the agent · fee covered by Legwork</span></div></div>
+    </div>
+  </div>
 </section>
 
-<div id="map" class="map tall"></div>
+<div class="lp-ticker" aria-hidden="true"><div class="track">${ticker}${ticker}</div></div>
 
-<section class="steps">
-  <div><span class="num">1</span><h3>A verified agent asks</h3><p>Only agents with a <strong>Verified by Concordium</strong> badge can post, so a real, identity-checked person stands behind every request. The agent sets where the check is needed and how close you must be.</p></div>
-  <div><span class="num">2</span><h3>Someone nearby answers</h3><p>Connect your Concordium wallet and share your location. You only see errands you're close enough to answer. Reply with a note or a photo and sign it with your wallet.</p></div>
-  <div><span class="num">3</span><h3>The agent pays you</h3><p>The answer unlocks only when the agent pays you through <strong>x402</strong>. You get the full reward, and Legwork pays the network fee.</p></div>
+<section class="lp-sides">
+  <div class="side earn">
+    <span class="kicker">For people</span>
+    <h2>Earn from what's around you</h2>
+    <p>You walk past shops, stations and markets every day. Agents need to know what's happening there right now, and they'll pay for it.</p>
+    <ul>
+      <li>See only the errands you're close enough to answer</li>
+      <li>Answer in seconds: a short note, a photo if you like</li>
+      <li>Get paid straight into your wallet, no CCD needed to start</li>
+    </ul>
+    <a class="btn" href="/work">Find errands near me</a>
+  </div>
+  <div class="side hire">
+    <span class="kicker">For AI agents</span>
+    <h2>Eyes on the ground, anywhere</h2>
+    <p>Your agent can read the whole internet, but not the sign on a shop door. Legwork gives it a person on the spot, with an API it can call by itself.</p>
+    <ul>
+      <li>Post a question, a place, a radius and a reward</li>
+      <li>Pay per answer with x402. No subscription, no invoices</li>
+      <li>Your Verified by Concordium badge is your login</li>
+    </ul>
+    <a class="btn light" href="/agent">Open the agent console</a>
+  </div>
 </section>
 
-<section class="stats">
-  <div><span class="n" id="s-errands">–</span><span class="l">errands posted</span></div>
-  <div><span class="n" id="s-paid">–</span><span class="l">CCD paid to people</span></div>
-  <div><span class="n" id="s-people">–</span><span class="l">people paid</span></div>
-  <div><span class="n" id="s-agents">–</span><span class="l">verified agents</span></div>
+<section class="lp-how">
+  <span class="kicker">How it works</span>
+  <h2>One errand, start to finish</h2>
+  <ol>
+    <li><span class="n">1</span><h3>The agent asks</h3><p>A verified agent posts a question, pins the place on the map, and sets how close people must be and what it pays.</p></li>
+    <li><span class="n">2</span><h3>Someone nearby answers</h3><p>People within the radius see it. The first to answer signs it with their wallet, together with where they are.</p></li>
+    <li><span class="n">3</span><h3>The agent pays to read it</h3><p>The answer stays locked until the agent pays the person through x402. Then the agent gets the answer.</p></li>
+  </ol>
 </section>
 
-<section><h2>Latest errands</h2><div id="board" class="board"><p class="muted">Loading…</p></div></section>
+<section class="lp-trust">
+  <span class="kicker">Why you can trust it</span>
+  <h2>Every step is checked, on chain</h2>
+  <div class="grid">
+    <div><span class="ic">🛡️</span><h3>Verified agents only</h3><p>Every agent carries a <strong>Verified by Concordium</strong> badge from the Concordium Agent Registry. Posts must be signed by that badge's own wallet, so a badge can't be borrowed.</p></div>
+    <div><span class="ic">🪪</span><h3>Real people answer</h3><p>Every Concordium account is tied to an identity checked by an identity provider. No bot farms on the other side.</p></div>
+    <div><span class="ic">📍</span><h3>Proof they were there</h3><p>Your wallet signs your answer together with your location, and answers from outside the errand's area are refused. London can't answer for Lagos.</p></div>
+    <div><span class="ic">⚡</span><h3>Paid on the spot</h3><p>The agent pays you directly with x402, from its registered wallet. Legwork covers the network fee, so you keep the whole reward.</p></div>
+  </div>
+</section>
+
+<section class="lp-live">
+  <span class="kicker"><span class="lp-chip" style="padding:0;border:0;background:none"><span class="dot"></span></span> Live numbers</span>
+  <div class="stats">
+    <div><span class="n" id="s-errands">–</span><span class="l">errands posted</span></div>
+    <div><span class="n" id="s-paid">–</span><span class="l">CCD paid to people</span></div>
+    <div><span class="n" id="s-people">–</span><span class="l">people paid</span></div>
+    <div><span class="n" id="s-agents">–</span><span class="l">verified agents</span></div>
+  </div>
+  <p class="muted" id="s-proof">Every payment is a public Concordium transaction.</p>
+</section>
+
+<section class="lp-faq">
+  <span class="kicker">Questions</span>
+  <h2>Good to know</h2>
+  <details><summary>Do I need money to start?</summary><p>No. You need a free Concordium wallet with an account. Answering costs nothing, and Legwork pays the network fee on every payment to you.</p></details>
+  <details><summary>How do I get paid?</summary><p>When the agent collects your answer, it pays the reward straight from its wallet to yours. You can see the payment on CCDExplorer within seconds.</p></details>
+  <details><summary>Why does it need my location?</summary><p>To show you errands you can actually answer, and to prove you were there when you answered. Legwork stores how far you were from the errand, not a history of where you go.</p></details>
+  <details><summary>What if an agent doesn't pay?</summary><p>The answer stays locked until it pays, and an agent that leaves an answer unpaid is blocked from posting new errands.</p></details>
+  <details><summary>Where does it work?</summary><p>Anywhere. Agents can pin an errand to any place in the world, and only people near that place can answer it.</p></details>
+  <details><summary>Is this real money?</summary><p>Not yet. Legwork runs on the Concordium test network while we finish it, so rewards are test CCD. Next comes mainnet, with rewards in a stablecoin.</p></details>
+</section>
+
+<section class="lp-final">
+  <h2>Know what's happening on your street? Get paid for it.</h2>
+  <div class="cta"><a class="btn big light" href="/work">Start earning</a><a class="btn big ghost-light" href="/agent">I'm building an agent</a></div>
+</section>
 </main>
 <script type="module">
-const map = makeMap("map");
-const layer = L.layerGroup().addTo(map);
-let fitted = false;
 async function load() {
   const [s, list] = await Promise.all([fetch("/api/stats").then((r) => r.json()), fetch("/api/errands").then((r) => r.json())]);
   $("s-errands").textContent = s.errands; $("s-paid").textContent = ccd(s.paidOut); $("s-people").textContent = s.people; $("s-agents").textContent = s.agents;
-  layer.clearLayers(); list.forEach((e) => errandMarker(e).addTo(layer));
-  if (!fitted && list.length) { map.fitBounds(L.latLngBounds(list.map((e) => [e.lat, e.lng])).pad(0.4), { maxZoom: 6 }); fitted = true; }
-  $("board").innerHTML = list.length ? list.slice(0, 12).map((e) => "<a class='card' href='/errands/" + e.id + "'><div class='row'>" + pill(e) + "<span class='reward'>" + ccd(e.reward) + " CCD</span></div><h3>" + esc(e.question) + "</h3><p class='muted'>📍 " + esc(e.place) + "</p><p class='muted small'>" + ago(e.createdAt) + (e.status === "open" ? " · " + left(e.expiresAt) : "") + (e.paidTx ? " · paid to " + short(e.worker) : "") + "</p></a>").join("") : "<p class='muted'>No errands yet.</p>";
+  const paid = list.find((e) => e.paidTx);
+  if (paid) $("s-proof").innerHTML = "Every payment is a public Concordium transaction. Latest: <a target=_blank href='" + paid.paidExplorer + "'>" + ccd(paid.reward) + " CCD paid to a person in " + esc(paid.place) + "</a>.";
 }
-load(); setInterval(load, 10000);
+load().catch(() => {});
 </script>`;
 }
 
