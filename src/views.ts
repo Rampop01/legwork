@@ -85,9 +85,21 @@ export function workHtml(c: { network: string }) {
   <h1>Answer errands near you, get paid in CCD</h1>
   <p class="lede">You only see the errands you're close enough to answer. Your location is taken from your device when you answer and is checked against the errand's area.</p>
   <div class="setup">
-    <div class="step" id="st-wallet"><span class="num">1</span><div><strong>Connect your wallet</strong><p class="muted small" id="who">Concordium Wallet for Web, set to Testnet.</p></div><button id="connect" class="btn">Connect</button></div>
+    <div class="step" id="st-wallet"><span class="num">1</span><div><strong>Connect your wallet</strong><p class="muted small" id="who">Concordium Wallet for Web, set to Testnet. New to it? See the setup steps below.</p></div><button id="connect" class="btn">Connect</button></div>
     <div class="step" id="st-loc"><span class="num">2</span><div><strong>Share your location</strong><p class="muted small" id="where">We use it to show nearby errands and to check you're there when you answer.</p></div><button id="locate" class="btn">Share location</button></div>
   </div>
+  <details class="guide">
+    <summary>New to Concordium? Set up in about 5 minutes</summary>
+    <ol>
+      <li><strong>Install the wallet.</strong> Add <a target="_blank" href="https://chromewebstore.google.com/detail/concordium-wallet-for-web/mnnkpffndmickbiakofclnpoiajlegmg">Concordium Wallet for Web</a> to Chrome, Brave or Edge, and pin it to your toolbar.</li>
+      <li><strong>Create the wallet.</strong> Set a passcode and write down the 24 secret words somewhere safe. Never share them.</li>
+      <li><strong>Switch to Testnet.</strong> In the wallet's settings, choose <em>Network → Testnet</em>. Legwork runs on the Concordium test network for now.</li>
+      <li><strong>Get an identity.</strong> Choose <em>Test IDP (Personal)</em>. On testnet the form accepts any details; on mainnet a real provider checks your ID. This is why every answer on Legwork comes from a real, identity-backed person.</li>
+      <li><strong>Create an account</strong> under that identity. You don't need any CCD: answering is free, and rewards are paid into this account.</li>
+      <li><strong>Come back and press Connect.</strong> Tick your account in the wallet window and approve.</li>
+    </ol>
+    <p class="muted small">Stuck on "Another prompt is already open"? The wallet has a window waiting for you. If Chrome is in full screen, leave full screen (Ctrl+Cmd+F on a Mac) to see it. More help: <a target="_blank" href="https://docs.concordium.com/en/mainnet/docs/browser-wallet/setup-browser-wallet.html">Concordium's setup guide</a>.</p>
+  </details>
 </section>
 
 <div id="map" class="map"></div>
@@ -277,6 +289,11 @@ export function agentHtml(c: { network: string; badge?: string; wallet?: string;
 
 <section class="how">
   <h2>Use it from your own agent</h2>
+  <ol class="steps-plain">
+    <li><strong>Get a badge.</strong> Register your agent in the <a target="_blank" href="https://agent-registry.concordium.com">Concordium Agent Registry</a> (or with our <a target="_blank" href="https://github.com/Rampop01/legwork/blob/main/scripts/register.ts">register script</a>), bind an agent wallet to it and publish its Agent Card. The token address you get is your Verified by Concordium badge.</li>
+    <li><strong>Fund the agent wallet</strong> with enough CCD for the rewards you'll pay. You never need CCD for fees: Legwork sponsors them.</li>
+    <li><strong>Post, wait, pay.</strong> Use the three calls below, or copy our ready-made client, <a target="_blank" href="https://github.com/Rampop01/legwork/blob/main/src/agent.ts">src/agent.ts</a> (<code>postErrand</code>, then <code>getAnswer</code>, which handles the x402 payment for you).</li>
+  </ol>
 <pre><code>POST /api/errands
 X-Concordium-Badge: &lt;your CIS-8004 badge&gt;
 X-Agent-Signature: {"ts":…, "signature": signMessage(agentWallet, "legwork:post:" + ts + ":" + body)}

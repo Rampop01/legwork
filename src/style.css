@@ -71,3 +71,9 @@ pre { background: #efe8dc; padding: 14px 16px; border-radius: 10px; overflow: au
 .row .btn.ghost { padding: 10px 14px; margin-top: 6px; }
 select { display: block; width: 100%; margin-top: 6px; font: 15px/1.4 system-ui, sans-serif; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: white; }
 @media (max-width: 760px) { .setup { grid-template-columns: 1fr; } }
+
+/* First-time setup guide and plain step lists */
+.guide { margin: 14px 0 4px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.guide summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.guide ol, .steps-plain { margin: 10px 0 6px; padding-left: 22px; line-height: 1.55; }
+.guide li, .steps-plain li { margin: 6px 0; }
