@@ -198,7 +198,7 @@ function card(e) {
     "<div class='row'>" + pill(e) + "<span class='reward'>" + ccd(e.reward) + " CCD</span></div>" +
     "<a class='q' href='/errands/" + e.id + "'>" + esc(e.question) + "</a>" +
     "<p class='muted small'>📍 " + esc(e.place) + (e.distanceKm != null ? " · " + km(e.distanceKm) + " away" : "") + " · " + status + "</p>" +
-    "<div class='row'><span class='muted small'>Agent " + badgeLink(e.agent.badge, "${c.network}") + "</span>" + action + "</div></div>";
+    "<div class='row'><span class='muted small'>✓ Verified agent <a target=_blank title='Check this badge' href='https://agent-registry-mcp.concordium.com/v1/badge-check/" + esc(e.agent.badge) + "?network=${c.network}'>#" + e.agent.tokenId + "</a></span>" + action + "</div></div>";
 }
 function render(refit) {
   const counts = { all: all.length, open: 0, answered: 0, paid: 0, expired: 0 };

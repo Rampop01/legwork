@@ -213,3 +213,4 @@ footer.site p { margin: 0; max-width: 380px; }
 .empty p { margin: 4px 0; }
 @media (max-width: 900px) { .map.jobs-strip { height: 220px; } .jobs-tools, .jobs-tools input { width: 100%; } }
 .jobs-list .empty, .jobs-list > p { grid-column: 1 / -1; }
+.job .row a.small, .job .row .btn { white-space: nowrap; }
