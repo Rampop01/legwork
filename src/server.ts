@@ -6,7 +6,7 @@ import { NETWORK, NET_NAME, REGISTRY, WALLET_PROXY, explorerAccount, explorerTx,
 import { BADGE_HEADER, SIGNATURE_HEADER, createPayGate, resolveBadge, verifySigned } from "./gate.ts";
 import { getAnswer, postErrand, postMessage, type AgentEvent } from "./agent.ts";
 import { answerErrand, createErrand, getErrand, initStore, listErrands, markPaid, stats, unpaidCount, type Errand } from "./store.ts";
-import { distanceKm, geocode, validLatLng } from "./geo.ts";
+import { distanceKm, geocode, geocodeLoose, validLatLng } from "./geo.ts";
 import { agentHtml, errandHtml, homeHtml, page, workHtml } from "./views.ts";
 
 const PORT = Number(process.env.PORT ?? 4021);
@@ -83,7 +83,7 @@ async function postErrandRoute(req: IncomingMessage, res: ServerResponse) {
 
   let { lat, lng } = input;
   if (!validLatLng(lat, lng)) {
-    const hit = (await geocode(place).catch(() => []))[0];
+    const hit = await geocodeLoose(place);
     if (!hit) return json(res, 400, { error: "unknown_place", message: `Couldn't find "${place}" on the map. Send lat and lng, or a more specific place.` });
     ({ lat, lng } = hit);
   }

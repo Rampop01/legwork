@@ -263,19 +263,39 @@ function setSpot(lat, lng, label) {
   pin.setLatLng([lat, lng]); ring.setLatLng([lat, lng]);
   $("pin").textContent = (label ? label + " · " : "") + spot.lat + ", " + spot.lng;
 }
-pick.on("click", (ev) => setSpot(ev.latlng.lat, ev.latlng.lng));
-pin.on("dragend", () => { const p = pin.getLatLng(); setSpot(p.lat, p.lng); });
+pick.on("click", (ev) => pinMoved(ev.latlng.lat, ev.latlng.lng));
+pin.on("dragend", () => { const p = pin.getLatLng(); pinMoved(p.lat, p.lng); });
 $("rad").oninput = () => { ring.setRadius(Number($("rad").value) * 1000); };
+// Search OpenStreetMap from the browser (it refuses some cloud hosts), then our server's fallbacks.
+// If a full street address isn't known, drop the first part and try again ("Admiralty Way, Lekki Phase 1" → "Lekki Phase 1").
+async function lookup(text) {
+  const parts = text.split(",").map((x) => x.trim()).filter(Boolean);
+  for (let i = 0; i < parts.length; i++) {
+    const q = encodeURIComponent(parts.slice(i).join(", "));
+    const direct = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + q).then((r) => r.ok ? r.json() : []).catch(() => []);
+    if (Array.isArray(direct) && direct.length) return { hit: { lat: Number(direct[0].lat), lng: Number(direct[0].lon), label: direct[0].display_name }, exact: i === 0 };
+    const viaUs = await fetch("/api/geocode?q=" + q).then((r) => r.json()).catch(() => []);
+    if (Array.isArray(viaUs) && viaUs.length) return { hit: viaUs[0], exact: i === 0 };
+  }
+  return null;
+}
+async function nameOf(lat, lng) {
+  const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=" + lat + "&lon=" + lng).then((r) => r.ok ? r.json() : null).catch(() => null);
+  return r && r.display_name ? r.display_name.split(",").slice(0, 3).join(",").trim() : null;
+}
+async function pinMoved(lat, lng) {
+  setSpot(lat, lng);
+  const name = await nameOf(lat, lng);
+  if (name) { $("p").value = name; setSpot(lat, lng, name); }
+}
 $("find").onclick = async () => {
   $("pin").textContent = "Looking up…";
-  const q = encodeURIComponent($("p").value);
-  // Ask OpenStreetMap straight from the browser first (it refuses some cloud hosts), then our server's fallbacks.
-  const direct = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + q).then((r) => r.ok ? r.json() : []).catch(() => []);
-  let hits = Array.isArray(direct) ? direct.map((r) => ({ lat: Number(r.lat), lng: Number(r.lon), label: r.display_name })) : [];
-  if (!hits.length) hits = await fetch("/api/geocode?q=" + q).then((r) => r.json()).catch(() => []);
-  if (!Array.isArray(hits) || !hits.length) { $("pin").textContent = "Couldn't find that place. Click the map instead."; return; }
-  setSpot(hits[0].lat, hits[0].lng, hits[0].label.split(",").slice(0, 3).join(","));
-  pick.setView([hits[0].lat, hits[0].lng], 14);
+  const found = await lookup($("p").value);
+  if (!found) { $("pin").textContent = "Couldn't find that place. Click the map or drag the pin instead."; return; }
+  const { hit, exact } = found;
+  setSpot(hit.lat, hit.lng, hit.label.split(",").slice(0, 3).join(","));
+  pick.setView([hit.lat, hit.lng], exact ? 16 : 14);
+  if (!exact) $("pin").textContent += " (nearest match: drag the pin to the exact spot)";
 };
 setSpot(spot.lat, spot.lng);
 

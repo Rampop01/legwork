@@ -52,18 +52,32 @@ async function openMeteo(q: string): Promise<Place[]> {
     .map(({ r }) => ({ lat: r.latitude, lng: r.longitude, label: [r.name, r.admin2, r.admin1, r.country].filter(Boolean).join(", ") }));
 }
 
+// A source that just failed (blocked, timed out) is skipped for a while so lookups stay fast.
+const resting = new Map<string, number>();
+
 // Nominatim first (best for streets); some hosts' IPs are refused there, so fall back to Photon, then Open-Meteo.
 export async function geocode(q: string): Promise<Place[]> {
   const key = q.trim().toLowerCase();
   if (!key) return [];
   if (cache.has(key)) return cache.get(key)!;
-  let lastErr: unknown;
+  let answered = false, lastErr: unknown;
   for (const source of [nominatim, photon, openMeteo]) {
+    if ((resting.get(source.name) ?? 0) > Date.now()) continue;
     try {
       const out = await source(q);
+      answered = true;
       if (out.length) { cache.set(key, out); return out; }
-    } catch (e) { lastErr = e; console.warn(`geocode: ${(e as Error).message}`); }
+    } catch (e) { lastErr = e; resting.set(source.name, Date.now() + 10 * 60_000); console.warn(`geocode: ${source.name}: ${(e as Error).message}; skipping it for 10 min`); }
   }
-  if (lastErr) throw lastErr;
+  if (!answered) throw lastErr ?? new Error("all geocoders are resting"); // every source failed; "nothing matched" is not an error
   return [];
+}
+
+// For free-text places from agents: if the full address isn't known, drop the first part and try again.
+export async function geocodeLoose(q: string): Promise<Place | undefined> {
+  const parts = q.split(",").map((x) => x.trim()).filter(Boolean);
+  for (let i = 0; i < parts.length; i++) {
+    const hit = (await geocode(parts.slice(i).join(", ")).catch(() => []))[0];
+    if (hit) return hit;
+  }
 }
