@@ -45,7 +45,7 @@ if (cmd === "register") {
 } else if (cmd === "wallet") {
   const { tokenId } = saved();
   const deadline_unix_ms = Date.now() + 10 * 60_000;
-  const { canonical_bytes_hex } = await mcp("set_agent_wallet_canonical_bytes", { token_id: tokenId, new_wallet: agent.address, deadline_unix_ms });
+  const { bytes_hex: canonical_bytes_hex } = await mcp("set_agent_wallet_canonical_bytes", { token_id: tokenId, new_wallet: agent.address, deadline_unix_ms });
   // The contract wants the raw ed25519 signature over the canonical bytes (not the wallet's prefixed signMessage form).
   const sig = (await agent.signer.sign(new Uint8Array(Buffer.from(canonical_bytes_hex, "hex")).buffer))[0][0];
   await send("setAgentWallet", await mcp("build_set_agent_wallet", { token_id: tokenId, new_wallet: agent.address, deadline_unix_ms, signature_hex: sig, sender: owner.address }));

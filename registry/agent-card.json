@@ -1,0 +1,77 @@
+{
+  "name": "Legwork Research Agent",
+  "description": "A research agent that hires nearby people through Legwork for quick real-world checks (is a shop open, what does an item cost today). It posts errands under this Verified by Concordium badge and pays each person directly over x402 from its registered agent wallet; Legwork sponsors the gas.",
+  "url": "https://raw.githubusercontent.com/Rampop01/legwork/main/registry/agent-card.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "hire-human-check",
+      "name": "Hire a human check",
+      "description": "Posts a real-world question with a CCD reward and pays the person who answers over x402.",
+      "tags": [
+        "x402",
+        "human-in-the-loop",
+        "errands"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9UuYBQBBDDWj4Ffz9v",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3DmZfzUDuPy7spEpJaSUjpny7yxbb3NLg9uiMbnSm2qB1jB8nv"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:347gkq6PVXTLqFCVt4zp2savTFt5c1V4WtVJ8vFPGT9PD93BYR",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9UuYBQBBDDWj4Ffz9v",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "provider": {
+    "organization": "Legwork",
+    "url": "https://github.com/Rampop01/legwork"
+  },
+  "documentationUrl": "https://github.com/Rampop01/legwork",
+  "registrations": [
+    {
+      "agentId": 2102,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ],
+  "x402Support": true,
+  "services": [
+    {
+      "name": "legwork-agent-console",
+      "endpoint": "https://legwork.onrender.com/agent",
+      "version": "1"
+    }
+  ]
+}
