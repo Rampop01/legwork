@@ -29,7 +29,9 @@ export type Errand = {
 };
 
 const url = process.env.DATABASE_URL;
-const pool = url ? new pg.Pool({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false }, max: 4 }) : null;
+// Local and Render-internal hosts (no dot, e.g. dpg-xxx-a) talk plain; public hosts need TLS.
+const needsSsl = (u: string) => { const h = new URL(u).hostname; return h.includes(".") && !/^(localhost|127\.0\.0\.1)$/.test(h); };
+const pool = url ? new pg.Pool({ connectionString: url, ssl: needsSsl(url) ? { rejectUnauthorized: false } : undefined, max: 4 }) : null;
 const mem: Errand[] = [];
 
 export async function initStore() {
