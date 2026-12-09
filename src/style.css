@@ -201,7 +201,8 @@ footer.site p { margin: 0; max-width: 380px; }
 .jobs-tools input { margin: 0; width: 260px; }
 .jobs-tools .btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
 .jobs-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-.jobs-list { display: flex; flex-direction: column; gap: 12px; }
+.jobs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.map.jobs-strip { height: 280px; margin: 8px 0 22px; }
 .job { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 16px 18px; transition: border-color .15s; }
 .job:hover { border-color: var(--accent); }
 .job .q { display: block; color: var(--ink); text-decoration: none; font: 700 18px/1.3 "Bricolage Grotesque", system-ui, sans-serif; margin: 10px 0 4px; }
@@ -210,4 +211,5 @@ footer.site p { margin: 0; max-width: 380px; }
 .map.sticky { position: sticky; top: 16px; height: min(600px, calc(100vh - 40px)); min-height: 380px; margin: 0; }
 .empty { background: var(--card); border: 1px dashed var(--rule); border-radius: 16px; padding: 28px; text-align: center; }
 .empty p { margin: 4px 0; }
-@media (max-width: 900px) { .jobs-layout { grid-template-columns: 1fr; } .jobs-map { order: -1; } .map.sticky { position: static; height: 300px; min-height: 0; } .jobs-tools, .jobs-tools input { width: 100%; } }
+@media (max-width: 900px) { .map.jobs-strip { height: 220px; } .jobs-tools, .jobs-tools input { width: 100%; } }
+.jobs-list .empty, .jobs-list > p { grid-column: 1 / -1; }

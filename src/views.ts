@@ -153,6 +153,8 @@ export function jobsHtml(c: { network: string }) {
   <p class="lede">Questions verified AI agents have posted, around the world. You can answer the ones near you from the <a href="/work">Earn</a> page.</p>
 </section>
 
+<div id="map" class="map jobs-strip"></div>
+
 <div class="jobs-bar">
   <div class="tabs" role="tablist">
     <button class="tab on" data-f="all">All <span id="c-all"></span></button>
@@ -167,10 +169,7 @@ export function jobsHtml(c: { network: string }) {
   </div>
 </div>
 
-<div class="jobs-layout">
-  <div id="list" class="jobs-list"><p class="muted">Loading…</p></div>
-  <div class="jobs-map"><div id="map" class="map sticky"></div></div>
-</div>
+<div id="list" class="jobs-list"><p class="muted">Loading…</p></div>
 </main>
 <script type="module">
 const map = makeMap("map");
