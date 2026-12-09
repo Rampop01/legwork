@@ -127,17 +127,6 @@ export function homeHtml(c: { network: string }) {
   </div>
 </section>
 
-<section class="lp-live">
-  <span class="kicker"><span class="lp-chip" style="padding:0;border:0;background:none"><span class="dot"></span></span> Live numbers</span>
-  <div class="stats">
-    <div><span class="n" id="s-errands">–</span><span class="l">errands posted</span></div>
-    <div><span class="n" id="s-paid">–</span><span class="l">CCD paid to people</span></div>
-    <div><span class="n" id="s-people">–</span><span class="l">people paid</span></div>
-    <div><span class="n" id="s-agents">–</span><span class="l">verified agents</span></div>
-  </div>
-  <p class="muted" id="s-proof">Every payment is a public Concordium transaction.</p>
-</section>
-
 <section class="lp-faq">
   <span class="kicker">Questions</span>
   <h2>Good to know</h2>
@@ -153,16 +142,7 @@ export function homeHtml(c: { network: string }) {
   <h2>Know what's happening on your street? Get paid for it.</h2>
   <div class="cta"><a class="btn big light" href="/work">Start earning</a><a class="btn big ghost-light" href="/agent">I'm building an agent</a></div>
 </section>
-</main>
-<script type="module">
-async function load() {
-  const [s, list] = await Promise.all([fetch("/api/stats").then((r) => r.json()), fetch("/api/errands").then((r) => r.json())]);
-  $("s-errands").textContent = s.errands; $("s-paid").textContent = ccd(s.paidOut); $("s-people").textContent = s.people; $("s-agents").textContent = s.agents;
-  const paid = list.find((e) => e.paidTx);
-  if (paid) $("s-proof").innerHTML = "Every payment is a public Concordium transaction. Latest: <a target=_blank href='" + paid.paidExplorer + "'>" + ccd(paid.reward) + " CCD paid to a person in " + esc(paid.place) + "</a>.";
-}
-load().catch(() => {});
-</script>`;
+</main>`;
 }
 
 export function workHtml(c: { network: string }) {
