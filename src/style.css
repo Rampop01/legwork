@@ -245,3 +245,7 @@ details.api summary { cursor: pointer; font-weight: 700; }
 .lp-sides .side .cta { margin-top: auto; }
 @media (max-width: 760px) { .trio { grid-template-columns: 1fr; } .mast nav a { margin-left: 12px; font-size: 14px; } }
 .setup-steps > li > div { min-width: 0; } .setup-steps pre { overflow-x: auto; }
+.kitbox { display: flex; align-items: center; gap: 14px; background: #e1f0e4; border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; }
+.kitbox p { margin: 0; }
+ol.mini { padding-left: 20px; margin: 0 0 10px; } ol.mini li { margin: 6px 0; }
+.setup-steps details.api { margin-top: 10px; }

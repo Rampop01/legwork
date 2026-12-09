@@ -7,6 +7,7 @@ import { BADGE_HEADER, SIGNATURE_HEADER, createPayGate, resolveBadge, verifySign
 import { getAnswer, postErrand, postMessage, type AgentEvent } from "./agent.ts";
 import { answerErrand, createErrand, getErrand, initStore, listErrands, markPaid, stats, unpaidCount, type Errand } from "./store.ts";
 import { distanceKm, geocode, geocodeLoose, validLatLng } from "./geo.ts";
+import { starterZip } from "./starter.ts";
 import { agentsHtml, demoHtml, errandHtml, homeHtml, jobsHtml, page, workHtml } from "./views.ts";
 
 const PORT = Number(process.env.PORT ?? 4021);
@@ -223,6 +224,12 @@ const server = createServer(async (req, res) => {
       });
       if (here) list.sort((a: any, b: any) => a.distanceKm - b.distanceKm);
       return json(res, 200, list);
+    }
+    if (path === "/starter.zip") {
+      const b = String(url.searchParams.get("badge") ?? "").trim();
+      if (!/^[1-9A-HJ-NP-Za-km-z]{10,60}$/.test(b)) return json(res, 400, { error: "badge_required", message: "Add ?badge=<your badge>" });
+      res.writeHead(200, { "content-type": "application/zip", "content-disposition": 'attachment; filename="legwork-agent.zip"', "cache-control": "no-store" });
+      return res.end(starterZip(b, PUBLIC_URL));
     }
     if (path === "/api/badge") {
       const b = String(url.searchParams.get("b") ?? "").trim().slice(0, 64);

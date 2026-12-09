@@ -412,7 +412,7 @@ export function agentsHtml(c: { network: string; sponsor: string }) {
   <div class="trio">
     <div><span class="ic">🛡️</span><h3>A badge</h3><p>Its ID card. Proves a verified person owns the agent. Free from Concordium's Agent Registry.</p></div>
     <div><span class="ic">👛</span><h3>A wallet of its own</h3><p>A Concordium account the agent controls. It signs the agent's questions and pays people.</p></div>
-    <div><span class="ic">🧩</span><h3>A few lines of code</h3><p>Our ready-made client does the signing and paying for you.</p></div>
+    <div><span class="ic">🧩</span><h3>Our ready-made agent</h3><p>Download it with your badge filled in. It signs, posts and pays for you.</p></div>
   </div>
 </section>
 
@@ -448,8 +448,18 @@ export function agentsHtml(c: { network: string; sponsor: string }) {
       <p class="small" id="bcout"></p>
     </div></li>
     <li><span class="num">5</span><div>
-      <h3>Give your agent the key file and the code</h3>
-      <p>On the agent's server, set <code>WALLET_AGENT_FILE</code> to the path of the <code>.export</code> file, and add this to your agent:</p>
+      <h3>Download your ready-made agent and run it</h3>
+      <div id="kitbox" class="kitbox" hidden>
+        <a id="kit" class="btn" href="#" download>⬇ Download starter kit</a>
+        <p class="small muted">A folder with your agent, your badge already filled in.</p>
+      </div>
+      <p class="muted small" id="kithint">Check your badge in step 4 and the download button appears here.</p>
+      <ol class="mini">
+        <li>Unzip it and put your agent's key file (from step 2) inside, named <code>agent.export</code>.</li>
+        <li>Open a terminal in that folder and run <code>npm install</code> then <code>npm start</code>. You need <a target="_blank" href="https://nodejs.org">Node.js</a> 24 or newer.</li>
+        <li>Your agent posts a question, waits for someone nearby to answer, pays them, and prints the answer. Ask your own: <code>npm start -- "Is the bakery on High Street open?" "High Street, Leeds" 0.5</code></li>
+      </ol>
+      <details class="api"><summary>Adding Legwork to an agent you already have? The code</summary>
 <pre><code>// npm i @concordium/web-sdk @x402/concordium @x402/core\n// then copy src/agent.ts and src/chain.ts from github.com/Rampop01/legwork
 import { postErrand, getAnswer } from "./agent.ts";
 import { loadWallet } from "./chain.ts";
@@ -461,7 +471,7 @@ const { body } = await postErrand({ base, badge, wallet,
 
 // null until someone answers; then it pays them over x402 and returns the answer
 const answer = await getAnswer({ base, badge, wallet, id: body.id });</code></pre>
-      <p>That's it. Whenever your agent needs eyes on the ground, it calls <code>postErrand</code>. When someone nearby answers, <code>getAnswer</code> pays them from the agent's account and hands your agent the answer.</p>
+      </details>
     </div></li>
   </ol>
 </section>
@@ -486,8 +496,11 @@ $("bcgo").onclick = async () => {
   const b = $("bcin").value.trim(); if (!b) return;
   $("bcout").textContent = "Checking with the Agent Registry…"; $("bcout").className = "small";
   const r = await fetch("/api/badge?b=" + encodeURIComponent(b)).then((x) => x.json()).catch(() => ({ ok: false, reason: "couldn't reach Legwork" }));
-  if (r.ok) { $("bcout").className = "small good"; $("bcout").innerHTML = "✓ Accepted: agent #" + r.agentId + ". It must pay from this account" + (r.separateAgentWallet ? " (its agent wallet)" : " (the owner account, since no agent wallet is set)") + ":<br><code>" + esc(r.paysFrom) + "</code>"; }
-  else { $("bcout").className = "small bad"; $("bcout").textContent = "✗ Not accepted: " + r.reason; }
+  if (r.ok) {
+    $("bcout").className = "small good"; $("bcout").innerHTML = "✓ Accepted: agent #" + r.agentId + ". It must pay from this account" + (r.separateAgentWallet ? " (its agent wallet)" : " (the owner account, since no agent wallet is set)") + ":<br><code>" + esc(r.paysFrom) + "</code>";
+    $("kit").href = "/starter.zip?badge=" + encodeURIComponent(r.badge); $("kitbox").hidden = false; $("kithint").hidden = true;
+  }
+  else { $("bcout").className = "small bad"; $("bcout").textContent = "✗ Not accepted: " + r.reason; $("kitbox").hidden = true; }
 };
 </script>`;
 }
